@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>少儿编程乐园 · 高级篇</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #fff9e6 0%, #e8f7ff 50%, #fde8ff 100%);
+    color: #333;
+  }
+  .hero {
+    text-align: center; padding: 56px 20px 40px;
+    background: linear-gradient(135deg, #6c5ce7 0%, #00a8a8 100%);
+    color: #fff;
+  }
+  .hero h1 { font-size: 40px; margin: 0 0 12px; }
+  .hero p { font-size: 17px; opacity: .92; margin: 6px 0; }
+  .hero .cta { margin-top: 26px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .cta a {
+    display: inline-block; background: #fff; color: #6c5ce7; font-weight: bold;
+    font-size: 17px; padding: 14px 30px; border-radius: 999px; text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0,0,0,.18); transition: transform .15s;
+  }
+  .cta a:hover { transform: translateY(-3px) scale(1.04); }
+  .cta a.turtle { color: #00a8a8; }
+  .back { max-width: 1100px; margin: 18px auto 0; padding: 0 20px; font-size: 14px; }
+  .back a { color: #6c5ce7; text-decoration: none; font-weight: bold; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
+  h2.sec { font-size: 26px; margin: 44px 0 6px; }
+  .sec-desc { color: #777; margin: 0 0 22px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+  .card {
+    background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 5px 18px rgba(0,0,0,.08); display: flex; flex-direction: column;
+  }
+  .card img { width: 100%; display: block; }
+  .card .body { padding: 16px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+  .card h3 { margin: 0 0 6px; font-size: 20px; }
+  .badge {
+    display: inline-block; color: #fff; font-size: 12px; border-radius: 999px;
+    padding: 2px 12px; margin-bottom: 8px; align-self: flex-start;
+  }
+  .b1 { background: #2ecc71; } .b2 { background: #f39c12; } .b3 { background: #e74c3c; }
+  .b4 { background: #6c5ce7; } .b5 { background: #00a8a8; } .b6 { background: #b2bec3; }
+  .tags { margin: 4px 0 10px; }
+  .tag {
+    display: inline-block; background: #ecf0f1; color: #34495e; font-size: 12px;
+    border-radius: 6px; padding: 2px 8px; margin: 2px 4px 2px 0;
+  }
+  .card p { font-size: 14px; color: #555; line-height: 1.7; margin: 4px 0; }
+  .challenge {
+    background: #fffbe6; border-left: 4px solid #f1c40f; padding: 7px 12px;
+    border-radius: 6px; font-size: 13px; color: #666; margin-top: 8px;
+  }
+  .feat { font-size: 14px; color: #555; line-height: 2; margin: 6px 0 12px; padding-left: 0; list-style: none; }
+  .feat li::before { content: "✦ "; color: #6c5ce7; }
+  .bigbtn {
+    margin-top: auto; display: block; text-align: center; text-decoration: none;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: #fff;
+    font-weight: bold; font-size: 16px; padding: 12px; border-radius: 12px;
+    transition: transform .15s;
+  }
+  .bigbtn:hover { transform: scale(1.03); }
+  .bigbtn.turtle { background: linear-gradient(135deg, #00a8a8, #55d8d8); }
+  .bigbtn.gray { background: linear-gradient(135deg, #b2bec3, #dfe6e9); color: #fff; }
+  details { margin-top: 10px; }
+  summary {
+    cursor: pointer; font-size: 14px; font-weight: bold; color: #6c5ce7;
+    padding: 8px 0; user-select: none;
+  }
+  details pre {
+    background: #2d2d3a; color: #f8f8f2; border-radius: 10px; padding: 14px 16px;
+    font-family: Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.7;
+    overflow-x: auto; max-height: 420px; overflow-y: auto; margin: 4px 0 0;
+    white-space: pre;
+  }
+  .dl {
+    display: inline-block; margin-top: 10px; font-size: 14px; color: #00a8a8;
+    font-weight: bold; text-decoration: none;
+  }
+  .dl:hover { text-decoration: underline; }
+  footer {
+    text-align: center; color: #888; font-size: 13.5px; line-height: 2;
+    padding: 30px 20px 46px;
+  }
+  footer code { background: #2d2d3a; color: #f1fa8c; border-radius: 6px; padding: 2px 8px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🏆 少儿编程乐园 · 高级篇</h1>
+  <p>算法思维与项目实战</p>
+  <p>面向对象、算法入门（排序/查找/递归进阶）、pygame 游戏开发、数据处理、综合项目实战。</p>
+</div>
+
+<nav class="back">🏠 <a href="../index.html">← 返回总门户（选择级别）</a></nav>
+
+<div class="wrap">
+
+  <h2 class="sec">🚧 课程筹备中</h2>
+  <p class="sec-desc">这一篇正在备课，先看看规划内容吧：</p>
+  <div class="grid">
+    <div class="card">
+      <div class="body">
+        <span class="badge b6">筹备中</span>
+        <h3>🏆 高级篇 · 算法思维与项目实战</h3>
+        <p>面向对象、算法入门（排序/查找/递归进阶）、pygame 游戏开发、数据处理、综合项目实战。</p>
+        <a class="bigbtn gray" href="../beginner/index.html">先去入门篇看看 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  🐢 少儿编程乐园 · 高级篇<br>
+  本地运行案例：<code>python3 你的程序.py</code>（推荐 python.org 官方安装包，自带 tkinter）<br>
+  Made with ❤️ for young coders
+</footer>
+
+</body>
+</html>

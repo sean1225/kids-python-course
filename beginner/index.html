@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>少儿编程乐园 · 入门篇</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #fff9e6 0%, #e8f7ff 50%, #fde8ff 100%);
+    color: #333;
+  }
+  .hero {
+    text-align: center; padding: 56px 20px 40px;
+    background: linear-gradient(135deg, #6c5ce7 0%, #00a8a8 100%);
+    color: #fff;
+  }
+  .hero h1 { font-size: 40px; margin: 0 0 12px; }
+  .hero p { font-size: 17px; opacity: .92; margin: 6px 0; }
+  .hero .cta { margin-top: 26px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .cta a {
+    display: inline-block; background: #fff; color: #6c5ce7; font-weight: bold;
+    font-size: 17px; padding: 14px 30px; border-radius: 999px; text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0,0,0,.18); transition: transform .15s;
+  }
+  .cta a:hover { transform: translateY(-3px) scale(1.04); }
+  .cta a.turtle { color: #00a8a8; }
+  .back { max-width: 1100px; margin: 18px auto 0; padding: 0 20px; font-size: 14px; }
+  .back a { color: #6c5ce7; text-decoration: none; font-weight: bold; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
+  h2.sec { font-size: 26px; margin: 44px 0 6px; }
+  .sec-desc { color: #777; margin: 0 0 22px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+  .card {
+    background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 5px 18px rgba(0,0,0,.08); display: flex; flex-direction: column;
+  }
+  .card img { width: 100%; display: block; }
+  .card .body { padding: 16px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+  .card h3 { margin: 0 0 6px; font-size: 20px; }
+  .badge {
+    display: inline-block; color: #fff; font-size: 12px; border-radius: 999px;
+    padding: 2px 12px; margin-bottom: 8px; align-self: flex-start;
+  }
+  .b1 { background: #2ecc71; } .b2 { background: #f39c12; } .b3 { background: #e74c3c; }
+  .b4 { background: #6c5ce7; } .b5 { background: #00a8a8; } .b6 { background: #b2bec3; }
+  .tags { margin: 4px 0 10px; }
+  .tag {
+    display: inline-block; background: #ecf0f1; color: #34495e; font-size: 12px;
+    border-radius: 6px; padding: 2px 8px; margin: 2px 4px 2px 0;
+  }
+  .card p { font-size: 14px; color: #555; line-height: 1.7; margin: 4px 0; }
+  .challenge {
+    background: #fffbe6; border-left: 4px solid #f1c40f; padding: 7px 12px;
+    border-radius: 6px; font-size: 13px; color: #666; margin-top: 8px;
+  }
+  .feat { font-size: 14px; color: #555; line-height: 2; margin: 6px 0 12px; padding-left: 0; list-style: none; }
+  .feat li::before { content: "✦ "; color: #6c5ce7; }
+  .bigbtn {
+    margin-top: auto; display: block; text-align: center; text-decoration: none;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: #fff;
+    font-weight: bold; font-size: 16px; padding: 12px; border-radius: 12px;
+    transition: transform .15s;
+  }
+  .bigbtn:hover { transform: scale(1.03); }
+  .bigbtn.turtle { background: linear-gradient(135deg, #00a8a8, #55d8d8); }
+  .bigbtn.gray { background: linear-gradient(135deg, #b2bec3, #dfe6e9); color: #fff; }
+  details { margin-top: 10px; }
+  summary {
+    cursor: pointer; font-size: 14px; font-weight: bold; color: #6c5ce7;
+    padding: 8px 0; user-select: none;
+  }
+  details pre {
+    background: #2d2d3a; color: #f8f8f2; border-radius: 10px; padding: 14px 16px;
+    font-family: Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.7;
+    overflow-x: auto; max-height: 420px; overflow-y: auto; margin: 4px 0 0;
+    white-space: pre;
+  }
+  .dl {
+    display: inline-block; margin-top: 10px; font-size: 14px; color: #00a8a8;
+    font-weight: bold; text-decoration: none;
+  }
+  .dl:hover { text-decoration: underline; }
+  footer {
+    text-align: center; color: #888; font-size: 13.5px; line-height: 2;
+    padding: 30px 20px 46px;
+  }
+  footer code { background: #2d2d3a; color: #f1fa8c; border-radius: 6px; padding: 2px 8px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🌱 少儿编程乐园 · 入门篇</h1>
+  <p>从零基础到写出自己的小游戏</p>
+  <p>互动课件边玩边学，6 个 Turtle 案例逐行注释，建立编程直觉。</p>
+</div>
+
+<nav class="back">🏠 <a href="../index.html">← 返回总门户（选择级别）</a></nav>
+
+<div class="wrap">
+
+  <h2 class="sec">🎮 互动课件（浏览器直接玩）</h2>
+  <p class="sec-desc">不用安装任何东西，点开就能上课。每个语法点都是可操作的小实验。</p>
+  <div class="grid">
+    <div class="card">
+      <div class="body">
+        <span class="badge b1">第 0 课 · 先学这个</span>
+        <h3>🛠️ 环境搭建小助手</h3>
+        <ul class="feat"><li>Mac / Windows 双平台安装图解</li><li>Thonny 安装包本站直链，秒级下载</li><li>界面认识 + 写出第一个程序</li><li>小海龟运行测试 + 家长 FAQ</li></ul>
+        <a class="bigbtn turtle" href="lesson/setup_guide.html" target="_blank">开始搭建 →</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="body">
+        <span class="badge b4">9 个关卡</span>
+        <h3>🐍 Python 语法魔法学院</h3>
+        <ul class="feat"><li>变量：输入名字年龄，代码实时变</li><li>运算符：苹果分组演示 // 和 %</li><li>if / elif / else：自己改条件，分支实时高亮</li><li>for / while：采蘑菇动画 + 充电竞猜游戏</li><li>列表 / 函数 / 猜数字综合游戏</li></ul>
+        <a class="bigbtn " href="lesson/python_syntax.html" target="_blank">开始上课 →</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="body">
+        <span class="badge b5">6 个关卡</span>
+        <h3>🐢 海龟画图乐园</h3>
+        <ul class="feat"><li>按钮遥控器：点按钮自动生成代码</li><li>坐标寻宝：读懂 (x, y) 挖宝石</li><li>for 循环：多边形 / 五角星 / 彩虹螺旋</li><li>填色魔法：begin_fill “嘭”地填满</li><li>函数印章 + 随机烟花</li></ul>
+        <a class="bigbtn turtle" href="lesson/turtle_intro.html" target="_blank">开始上课 →</a>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">🐍 Python 实战案例（难度递进）</h2>
+  <p class="sec-desc">真实 Python 代码，每一行都有注释。下载后用 <b>python3 文件名</b> 即可运行（需安装 python.org 官方 Python，自带 turtle）。</p>
+  <div class="grid">
+    <div class="card">
+      <img src="lesson/previews/01_rainbow_spiral.png" alt="01 彩虹螺旋">
+      <div class="body">
+        <span class="badge b1">⭐ 入门</span>
+        <h3>01 彩虹螺旋</h3>
+        <div class="tags"><span class="tag">for 循环</span><span class="tag">列表</span><span class="tag">取模 %</span><span class="tag">变量递增</span></div>
+        <p>10 行代码画出炫酷螺旋，改一个角度数字图案就大变样，第一节课的成就感担当。</p>
+        <div class="challenge">课堂挑战：把 59 改成 60 / 90 / 121，看看图案怎么变？</div>
+        <details>
+          <summary>👀 查看完整代码（逐行注释）</summary>
+          <pre># ============================================================
+# 第 1 课：彩虹螺旋
+# 知识点：for 循环、列表、取模运算 %、变量递增
+# 课堂挑战：把 59 改成 60 / 90 / 121，看看图案会发生什么？
+# ============================================================
+
+import turtle                      # 导入海龟画图库，它是一支听话的小画笔
+
+turtle.setup(640, 640)             # 把画布设置为 640×640 像素
+turtle.bgcolor(&quot;black&quot;)            # 背景涂成黑色，彩虹颜色更醒目
+turtle.pensize(3)                  # 画笔粗细设为 3
+turtle.speed(0)                    # 画画速度调到最快（0 表示最快）
+
+colors = [&quot;red&quot;, &quot;orange&quot;, &quot;yellow&quot;, &quot;green&quot;, &quot;cyan&quot;, &quot;blue&quot;, &quot;purple&quot;]  # 彩虹的 7 种颜色，装进列表
+
+for i in range(240):               # 让 i 从 0 数到 239，每数一次画一条线
+    turtle.pencolor(colors[i % 7]) # i % 7 让颜色在 0~6 之间循环，彩虹轮流出现
+    turtle.forward(i)              # 向前走 i 步：i 越来越大，线就越画越长
+    turtle.left(59)                # 向左转 59°，正是这个角度让线绕成螺旋
+
+turtle.hideturtle()                # 画完了，把小海龟藏起来
+turtle.done()                      # 告诉电脑：画完啦，把窗口留着让我们欣赏</pre>
+        </details>
+        <a class="dl" href="lesson/01_rainbow_spiral.py" download>⬇️ 下载 01_rainbow_spiral.py</a>
+      </div>
+    </div>
+    <div class="card">
+      <img src="lesson/previews/02_starry_sky.png" alt="02 梦幻星空">
+      <div class="body">
+        <span class="badge b1">⭐ 入门</span>
+        <h3>02 梦幻星空</h3>
+        <div class="tags"><span class="tag">函数</span><span class="tag">参数</span><span class="tag">random</span><span class="tag">坐标</span><span class="tag">填充</span></div>
+        <p>把画星星封装成函数，再用随机数撒满天空，每次运行都不一样。</p>
+        <div class="challenge">课堂挑战：画出你的星座，或加一栋亮灯的小房子。</div>
+        <details>
+          <summary>👀 查看完整代码（逐行注释）</summary>
+          <pre># ============================================================
+# 第 2 课：梦幻星空
+# 知识点：自定义函数、参数、random 随机数、坐标 (x, y)、填充颜色
+# 课堂挑战：给星空加上你自己的星座，或者画一栋有灯光的小房子
+# ============================================================
+
+import turtle                      # 导入海龟画图库
+import random                      # 导入随机数库，让星星的位置每次都不一样
+
+turtle.setup(640, 640)             # 画布大小 640×640
+turtle.bgcolor(&quot;midnightblue&quot;)     # 深夜的蓝色天空
+turtle.speed(0)                    # 画画速度最快
+turtle.tracer(0)                   # 关闭动画过程，一键画完（提速魔法）
+
+
+def draw_star(x, y, size, color):  # 定义函数：在 (x, y) 画一颗五角星
+    &quot;&quot;&quot;x、y 是星星的位置，size 是大小，color 是颜色&quot;&quot;&quot;
+    turtle.penup()                 # 抬笔：移动时不留痕迹
+    turtle.goto(x, y)              # 飞到星星的位置
+    turtle.pendown()               # 落笔：准备开始画
+    turtle.fillcolor(color)        # 设置星星里面要填的颜色
+    turtle.begin_fill()            # 开始填充（先记下轮廓）
+    for i in range(5):             # 五角星有 5 条边，循环 5 次
+        turtle.forward(size)       # 向前画一条边
+        turtle.right(144)          # 右转 144°，五角星的魔法角度
+    turtle.end_fill()              # 轮廓画完，把里面填满颜色
+
+
+colors = [&quot;white&quot;, &quot;lightyellow&quot;, &quot;lightblue&quot;, &quot;pink&quot;, &quot;plum&quot;]  # 星星的候选颜色
+
+for i in range(25):                # 撒 25 颗星星
+    x = random.randint(-300, 300)                    # 随机一个横坐标
+    y = random.randint(-300, 300)                    # 随机一个纵坐标
+    size = random.randint(10, 40)                    # 随机一个大小
+    draw_star(x, y, size, random.choice(colors))     # 随机选一种颜色，画！
+
+# ---------- 一轮明月 ----------
+turtle.penup()                     # 抬笔
+turtle.goto(210, 200)              # 飞到右上角
+turtle.dot(130, &quot;#fdf6d8&quot;)         # 画一个直径 130 的淡黄色大圆点，就是月亮
+
+# ---------- 一颗流星划过 ----------
+turtle.pencolor(&quot;white&quot;)           # 画笔换成白色
+turtle.pensize(3)                  # 线条粗一点
+turtle.penup()                     # 抬笔
+turtle.goto(-260, 240)             # 流星的起点
+turtle.pendown()                   # 落笔
+turtle.goto(-140, 160)             # 划到终点，留下一道白色划痕
+turtle.dot(8, &quot;white&quot;)             # 流星的头部是一个小亮点
+
+turtle.hideturtle()                # 藏起小海龟
+turtle.update()                    # 配合 tracer(0)，一次性刷新出整幅画
+turtle.done()                      # 完成，保留窗口</pre>
+        </details>
+        <a class="dl" href="lesson/02_starry_sky.py" download>⬇️ 下载 02_starry_sky.py</a>
+      </div>
+    </div>
+    <div class="card">
+      <img src="lesson/previews/03_spirograph.png" alt="03 几何万花尺">
+      <div class="body">
+        <span class="badge b2">⭐⭐ 进阶</span>
+        <h3>03 几何万花尺</h3>
+        <div class="tags"><span class="tag">循环嵌套</span><span class="tag">角度均分</span><span class="tag">数学对称</span></div>
+        <p>编程与数学的完美结合：为什么 18 个圆正好围成一圈？360÷18！</p>
+        <div class="challenge">课堂挑战：把 18 改成 12 或 24，数一数花瓣数量怎么变？</div>
+        <details>
+          <summary>👀 查看完整代码（逐行注释）</summary>
+          <pre># ============================================================
+# 第 3 课：几何万花尺
+# 知识点：循环嵌套（循环里套循环）、角度均分 360°、圆与对称
+# 数学彩蛋：一圈 18 个圆，每次转 360÷18 = 20°，这就是&quot;均分&quot;思想
+# 课堂挑战：把 18 改成 12 或 24，数一数花瓣数量怎么变？
+# ============================================================
+
+import turtle                      # 导入海龟画图库
+
+turtle.setup(640, 640)             # 画布 640×640
+turtle.bgcolor(&quot;white&quot;)            # 白色背景，像一张画纸
+turtle.pensize(2)                  # 画笔粗细为 2
+turtle.speed(0)                    # 速度最快
+turtle.tracer(0)                   # 关闭动画，直接出结果
+
+colors = [&quot;red&quot;, &quot;orange&quot;, &quot;gold&quot;, &quot;green&quot;, &quot;deepskyblue&quot;, &quot;purple&quot;]  # 万花尺的 6 种颜色
+
+for ring in range(3):              # 外循环：画 3 圈花瓣（ring = 0、1、2）
+    radius = 150 - ring * 45       # 每一圈的圆，半径都比上一圈小 45
+    for i in range(18):            # 内循环：一圈画 18 个圆
+        turtle.pencolor(colors[(ring + i) % len(colors)])  # 颜色按顺序轮流换
+        turtle.circle(radius)      # 画一个半径为 radius 的圆
+        turtle.left(20)            # 左转 20°（360÷18=20，正好均分一整圈）
+
+turtle.hideturtle()                # 藏起小海龟
+turtle.update()                    # 刷新画面
+turtle.done()                      # 完成</pre>
+        </details>
+        <a class="dl" href="lesson/03_spirograph.py" download>⬇️ 下载 03_spirograph.py</a>
+      </div>
+    </div>
+    <div class="card">
+      <img src="lesson/previews/04_my_house.png" alt="04 温馨小屋">
+      <div class="body">
+        <span class="badge b2">⭐⭐ 进阶</span>
+        <h3>04 温馨小屋</h3>
+        <div class="tags"><span class="tag">函数拆解</span><span class="tag">坐标规划</span><span class="tag">自顶向下设计</span></div>
+        <p>大画面拆成小图形：长方形+三角形+圆形就够盖一栋房子，培养工程思维。</p>
+        <div class="challenge">课堂挑战：加烟囱和炊烟，或画出门前的栅栏。</div>
+        <details>
+          <summary>👀 查看完整代码（逐行注释）</summary>
+          <pre># ============================================================
+# 第 4 课：温馨小屋
+# 知识点：函数拆解大问题（自顶向下设计）、坐标规划、参数复用
+# 想一想：一栋房子 = 哪些简单图形？长方形 + 三角形 + 圆形就够了！
+# 课堂挑战：给房子加烟囱和炊烟，或者画出门前的栅栏
+# ============================================================
+
+import turtle                      # 导入海龟画图库
+
+turtle.setup(640, 640)             # 画布 640×640
+turtle.bgcolor(&quot;lightcyan&quot;)        # 浅浅的天蓝色背景
+turtle.speed(0)                    # 速度最快
+turtle.tracer(0)                   # 关闭动画，一键画完
+
+
+def draw_rect(x, y, w, h, color):  # 定义函数：画一个实心长方形
+    &quot;&quot;&quot;(x, y) 是左上角，w 是宽，h 是高，color 是填充颜色&quot;&quot;&quot;
+    turtle.penup()                 # 抬笔
+    turtle.goto(x, y)              # 飞到长方形的左上角
+    turtle.pendown()               # 落笔
+    turtle.fillcolor(color)        # 设置填充颜色
+    turtle.begin_fill()            # 开始填充
+    for i in range(2):             # 长方形是&quot;宽、高、宽、高&quot;，所以循环 2 次
+        turtle.forward(w)          # 画一条宽
+        turtle.right(90)           # 右转 90°
+        turtle.forward(h)          # 画一条高
+        turtle.right(90)           # 再右转 90°
+    turtle.end_fill()              # 把长方形里面填满颜色
+
+
+# ---------- 草地 ----------
+draw_rect(-320, -80, 640, 240, &quot;lightgreen&quot;)  # 从 y=-80 向下铺一大块绿草地
+
+# ---------- 房子主体 ----------
+draw_rect(-120, 120, 240, 200, &quot;burlywood&quot;)   # 原木色的大墙
+
+# ---------- 屋顶（三角形） ----------
+turtle.penup()                     # 抬笔
+turtle.goto(-140, 120)             # 屋顶左下角
+turtle.pendown()                   # 落笔
+turtle.fillcolor(&quot;brown&quot;)          # 棕色的屋顶
+turtle.begin_fill()                # 开始填充
+turtle.goto(0, 240)                # 画到屋顶的尖尖
+turtle.goto(140, 120)              # 画到屋顶右下角
+turtle.goto(-140, 120)             # 回到起点，围成一个三角形
+turtle.end_fill()                  # 填满棕色
+
+# ---------- 门和金色门把手 ----------
+draw_rect(-30, 0, 60, 80, &quot;saddlebrown&quot;)      # 棕色的小门
+turtle.penup()                     # 抬笔
+turtle.goto(15, -45)               # 门上偏右的位置
+turtle.dot(8, &quot;gold&quot;)              # 画一个金色小圆点当门把手
+
+# ---------- 窗户和十字窗框 ----------
+draw_rect(40, 80, 60, 60, &quot;white&quot;)            # 白色的小窗户
+turtle.pencolor(&quot;saddlebrown&quot;)     # 窗框用棕色
+turtle.pensize(3)                  # 窗框线条粗 3
+turtle.penup()                     # 抬笔
+turtle.goto(70, 80)                # 窗户上边的中点
+turtle.pendown()                   # 落笔
+turtle.goto(70, 20)                # 竖着画一条线，把窗户分成左右两半
+turtle.penup()                     # 抬笔
+turtle.goto(40, 50)                # 窗户左边的中点
+turtle.pendown()                   # 落笔
+turtle.goto(100, 50)               # 横着画一条线，窗户变成&quot;田&quot;字
+
+# ---------- 太阳和光芒 ----------
+turtle.penup()                     # 抬笔
+turtle.goto(230, 230)              # 飞到右上角的天空
+turtle.dot(90, &quot;gold&quot;)             # 金色大圆点，就是太阳
+turtle.pencolor(&quot;gold&quot;)            # 光芒也用金色
+turtle.pensize(4)                  # 光芒线条粗 4
+for angle in range(0, 360, 45):    # 一圈 360°，每 45° 画一根光芒
+    turtle.penup()                 # 抬笔（回太阳中心时不画线）
+    turtle.goto(230, 230)          # 回到太阳的中心
+    turtle.setheading(angle)       # 转向 angle 指定的方向
+    turtle.forward(60)             # 先空走 60 步，走出太阳的身体
+    turtle.pendown()               # 落笔
+    turtle.forward(25)             # 再画 25 步，一根光芒完成
+
+# ---------- 门前的大树 ----------
+draw_rect(-260, -20, 30, 80, &quot;saddlebrown&quot;)   # 棕色的树干
+turtle.penup()                     # 抬笔
+turtle.goto(-245, 40)              # 树干的正上方
+turtle.dot(130, &quot;forestgreen&quot;)     # 绿色大圆点，茂密的树冠
+
+# ---------- 一朵白云 ----------
+turtle.penup()                     # 抬笔
+turtle.goto(-160, 255)             # 云中间的位置
+turtle.dot(70, &quot;white&quot;)            # 中间的大圆
+turtle.penup()                     # 抬笔
+turtle.goto(-125, 262)             # 往右移一点
+turtle.dot(55, &quot;white&quot;)            # 右边的小圆
+turtle.penup()                     # 抬笔
+turtle.goto(-190, 260)             # 往左移一点
+turtle.dot(50, &quot;white&quot;)            # 左边的小圆，三个圆叠成一朵云
+
+turtle.hideturtle()                # 藏起小海龟
+turtle.update()                    # 刷新画面
+turtle.done()                      # 完成</pre>
+        </details>
+        <a class="dl" href="lesson/04_my_house.py" download>⬇️ 下载 04_my_house.py</a>
+      </div>
+    </div>
+    <div class="card">
+      <img src="lesson/previews/05_koch_snowflake.png" alt="05 递归雪花">
+      <div class="body">
+        <span class="badge b3">⭐⭐⭐ 提高</span>
+        <h3>05 递归雪花</h3>
+        <div class="tags"><span class="tag">递归</span><span class="tag">分形</span><span class="tag">指数增长</span></div>
+        <p>递归不再抽象：每条边里都藏着一模一样的自己，level+1 边数翻 4 倍。</p>
+        <div class="challenge">课堂挑战：把 level 改成 2 或 4（别超过 4，不然要等很久哦）。</div>
+        <details>
+          <summary>👀 查看完整代码（逐行注释）</summary>
+          <pre># ============================================================
+# 第 5 课：递归雪花（科赫雪花）
+# 知识点：递归——函数调用自己；分形——小图案里藏着一模一样的自己
+# 想一想：level 每加 1，边的数量会变成原来的 4 倍！
+# 课堂挑战：把 level 改成 2 或 4（不要超过 4，不然要等很久哦）
+# ============================================================
+
+import turtle                      # 导入海龟画图库
+
+turtle.setup(640, 640)             # 画布 640×640
+turtle.bgcolor(&quot;white&quot;)            # 白纸一样的背景
+turtle.pencolor(&quot;deepskyblue&quot;)     # 冰蓝色画笔，像雪花的颜色
+turtle.pensize(2)                  # 线条粗细为 2
+turtle.speed(0)                    # 速度最快
+turtle.tracer(0)                   # 关闭动画
+
+
+def koch(length, level):           # 定义递归函数：画一条科赫曲线
+    &quot;&quot;&quot;length 是长度，level 是&quot;分裂&quot;的次数&quot;&quot;&quot;
+    if level == 0:                 # 如果不用再分裂了
+        turtle.forward(length)     # 就老老实实画一条直线
+        return                     # 然后结束返回（这行最重要，不然永远停不下来）
+    koch(length / 3, level - 1)    # 第 1 小段：长度÷3，分裂次数-1（调用自己！）
+    turtle.left(60)                # 左转 60°
+    koch(length / 3, level - 1)    # 第 2 小段
+    turtle.right(120)              # 右转 120°
+    koch(length / 3, level - 1)    # 第 3 小段
+    turtle.left(60)                # 左转 60°
+    koch(length / 3, level - 1)    # 第 4 小段：一条线就这样变成了 4 条小线
+
+
+turtle.penup()                     # 抬笔
+turtle.goto(-150, 90)              # 飞到雪花左上角的起点
+turtle.pendown()                   # 落笔
+for i in range(3):                 # 雪花由 3 条边围成
+    koch(300, 3)                   # 每条边是一条分裂 3 次的科赫曲线
+    turtle.right(120)              # 右转 120°，准备画下一条边
+
+turtle.hideturtle()                # 藏起小海龟
+turtle.update()                    # 刷新画面
+turtle.done()                      # 完成</pre>
+        </details>
+        <a class="dl" href="lesson/05_koch_snowflake.py" download>⬇️ 下载 05_koch_snowflake.py</a>
+      </div>
+    </div>
+    <div class="card">
+      <img src="lesson/previews/06_catch_ball.png" alt="06 接球大作战">
+      <div class="body">
+        <span class="badge b3">⭐⭐⭐ 提高</span>
+        <h3>06 接球大作战</h3>
+        <div class="tags"><span class="tag">键盘事件</span><span class="tag">游戏循环</span><span class="tag">碰撞检测</span><span class="tag">计分</span></div>
+        <p>从画画升级到做游戏：键盘控制、游戏循环、碰撞检测，玩自己写的游戏！</p>
+        <div class="challenge">课堂挑战：每得 5 分小球加速；或加 3 条生命值。</div>
+        <details>
+          <summary>👀 查看完整代码（逐行注释）</summary>
+          <pre># ============================================================
+# 第 6 课：接球大作战（小游戏）
+# 知识点：键盘事件、定时器游戏循环、碰撞判断、全局变量计分
+# 玩法：按键盘 ← → 移动挡板，接住下落的小球得 1 分！
+# 课堂挑战：小球每得 5 分就下落得更快；或者记录 3 条生命值
+# ============================================================
+
+import turtle                      # 导入海龟画图库
+import random                      # 导入随机数库，让小球从随机位置落下
+
+# ---------- 搭建舞台 ----------
+screen = turtle.Screen()           # 创建游戏窗口（我们的舞台）
+screen.setup(640, 640)             # 窗口大小 640×640
+screen.bgcolor(&quot;lightcyan&quot;)        # 背景色是浅浅的青色
+screen.title(&quot;接球大作战&quot;)          # 窗口标题
+screen.tracer(0)                   # 关闭自动刷新，改由我们手动控制（动画更流畅）
+
+# ---------- 创建角色 ----------
+paddle = turtle.Turtle()           # 新角色：挡板
+paddle.shape(&quot;square&quot;)             # 外形是小方块
+paddle.shapesize(1, 5)             # 把方块横向拉长 5 倍，变成一块挡板
+paddle.fillcolor(&quot;tomato&quot;)         # 番茄红色
+paddle.penup()                     # 游戏角色不需要画线，抬笔
+paddle.goto(0, -260)               # 站到屏幕下方
+
+ball = turtle.Turtle()             # 新角色：小球
+ball.shape(&quot;circle&quot;)               # 圆形的小球
+ball.fillcolor(&quot;orange&quot;)           # 橙色
+ball.penup()                       # 抬笔
+
+pen = turtle.Turtle()              # 新角色：专门写分数的笔
+pen.hideturtle()                   # 它只写字，自己不露面
+pen.penup()                        # 抬笔
+pen.goto(-290, 280)                # 站到左上角
+
+score = 0                          # 分数从 0 开始（这是一个全局变量）
+
+
+# ---------- 功能函数 ----------
+def move_left():                   # 按下 ← 键时会调用这个函数
+    paddle.setx(max(paddle.xcor() - 40, -270))  # 左移 40 步，但不许跑出左边界
+
+
+def move_right():                  # 按下 → 键时会调用这个函数
+    paddle.setx(min(paddle.xcor() + 40, 270))   # 右移 40 步，但不许跑出右边界
+
+
+def new_ball():                    # 换一个新小球
+    ball.goto(random.randint(-280, 280), 300)   # 让它从顶部的随机位置落下
+
+
+def show_score():                  # 刷新分数显示
+    pen.clear()                    # 先擦掉旧分数
+    pen.write(f&quot;得分：{score}&quot;, font=(&quot;Arial&quot;, 18, &quot;bold&quot;))  # 写上新分数
+
+
+def game_loop():                   # 游戏循环：每隔一小段时间自动跑一次
+    global score                   # 声明：我要修改的是外面的 score 变量
+    ball.sety(ball.ycor() - 8)     # 小球向下落 8 步
+    if ball.ycor() &lt; -245 and abs(ball.xcor() - paddle.xcor()) &lt; 55:
+        # ↑ 球到了挡板的高度，并且和挡板的左右距离小于 55：接住啦！
+        score = score + 1          # 得 1 分
+        show_score()               # 更新分数显示
+        new_ball()                 # 换一个新球继续
+    elif ball.ycor() &lt; -320:       # 否则，如果小球掉出了屏幕底部
+        new_ball()                 # 没接住，也换一个新球
+    screen.update()                # 手动刷新一次画面
+    screen.ontimer(game_loop, 30)  # 30 毫秒后再跑一次自己，游戏就这样一直进行
+
+
+# ---------- 绑定键盘，开始游戏 ----------
+screen.listen()                            # 让窗口竖起耳朵，监听键盘
+screen.onkeypress(move_left, &quot;Left&quot;)       # 按 ← 键就调用 move_left
+screen.onkeypress(move_right, &quot;Right&quot;)     # 按 → 键就调用 move_right
+
+show_score()                         # 开局先显示&quot;得分：0&quot;
+new_ball()                           # 第一个小球就位
+game_loop()                          # 启动游戏循环！
+screen.mainloop()                    # 让窗口保持打开，等待你的操作</pre>
+        </details>
+        <a class="dl" href="lesson/06_catch_ball.py" download>⬇️ 下载 06_catch_ball.py</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  🐢 少儿编程乐园 · 入门篇<br>
+  本地运行案例：<code>python3 lesson/01_rainbow_spiral.py</code>（推荐 python.org 官方安装包，自带 tkinter）<br>
+  Made with ❤️ for young coders
+</footer>
+
+</body>
+</html>

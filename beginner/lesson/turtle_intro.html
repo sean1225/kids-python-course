@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海龟画图乐园 · 互动版</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 16px 60px;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #e8fbff 0%, #eafff0 50%, #fff7e0 100%);
+    color: #333;
+  }
+  .topbar { max-width: 980px; margin: 16px auto 0; font-size: 14px; }
+  .topbar a { color: #00a8a8; text-decoration: none; font-weight: bold; }
+  .topbar a:hover { text-decoration: underline; }
+  .hero { text-align: center; padding: 28px 0 8px; }
+  .hero h1 { font-size: 34px; margin: 0; color: #2d3436; }
+  .hero p { color: #777; font-size: 16px; }
+  .card {
+    max-width: 980px; margin: 28px auto; background: #fff;
+    border-radius: 20px; padding: 26px 30px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.08);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 24px; }
+  .card .idea { color: #777; font-size: 15px; margin: 6px 0 18px; line-height: 1.8; }
+  .badge {
+    display: inline-block; background: #00a8a8; color: #fff; font-size: 12px;
+    border-radius: 999px; padding: 2px 12px; margin-right: 8px; vertical-align: 4px;
+  }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .col { flex: 1; min-width: 320px; }
+  /* 画布 */
+  .stage {
+    position: relative; width: 520px; height: 520px; max-width: 100%;
+    background: #fff; border: 3px solid #b2e2e2; border-radius: 16px; overflow: hidden;
+  }
+  .stage canvas { position: absolute; top: 0; left: 0; }
+  .treasure {
+    position: absolute; font-size: 34px; transform: translate(-50%, -50%);
+    z-index: 5; transition: left .3s, top .3s; user-select: none; pointer-events: none;
+    animation: bob 1.2s ease-in-out infinite;
+  }
+  @keyframes bob { 0%,100% { margin-top: 0; } 50% { margin-top: -8px; } }
+  /* 代码面板 */
+  .code {
+    background: #2d2d3a; color: #f8f8f2; border-radius: 12px;
+    padding: 14px 18px; font-family: Menlo, Consolas, monospace;
+    font-size: 15px; line-height: 2; overflow: auto; max-height: 300px;
+  }
+  .code .line { padding: 0 8px; border-radius: 6px; transition: background .25s; white-space: pre; }
+  .code .line.hl { background: rgba(80, 250, 123, .28); box-shadow: inset 3px 0 0 #50fa7b; }
+  .kw { color: #ff79c6; } .str { color: #f1fa8c; } .num { color: #bd93f9; }
+  .fn { color: #50fa7b; } .cm { color: #8b95a7; } .var { color: #8be9fd; }
+  /* 控件 */
+  .btn {
+    border: none; border-radius: 12px; padding: 10px 18px; font-size: 16px;
+    font-weight: bold; color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, #00a8a8, #55d8d8);
+    box-shadow: 0 4px 12px rgba(0,168,168,.3); transition: transform .15s;
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.03); }
+  .btn:active { transform: scale(.95); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn.green { background: linear-gradient(135deg, #00b894, #55efc4); }
+  .btn.orange { background: linear-gradient(135deg, #e17055, #fab1a0); }
+  .btn.purple { background: linear-gradient(135deg, #6c5ce7, #a29bfe); }
+  .btn.gray { background: linear-gradient(135deg, #636e72, #b2bec3); }
+  .pad { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; font-size: 16px; }
+  select, input[type=number] {
+    border: 2px solid #dfe6e9; border-radius: 10px; padding: 7px 10px;
+    font-size: 16px; background: #fff; outline: none;
+  }
+  input[type=range] { accent-color: #00a8a8; width: 160px; vertical-align: middle; }
+  input[type=text] {
+    border: 2px solid #dfe6e9; border-radius: 10px; padding: 7px 10px;
+    font-size: 16px; width: 120px; outline: none;
+  }
+  input[type=text]:focus { border-color: #00a8a8; }
+  .counter-badge {
+    display: inline-block; background: #ffeaa7; border-radius: 10px;
+    padding: 4px 14px; font-size: 16px; font-weight: bold; color: #d63031;
+  }
+  .readout {
+    display: inline-block; background: #eaf7ff; border-radius: 10px; padding: 4px 14px;
+    font-size: 15px; font-weight: bold; color: #0984e3; font-family: Menlo, monospace;
+  }
+  .verdict { font-size: 17px; font-weight: bold; margin: 10px 0 4px; min-height: 26px; }
+  .summary {
+    background: #f0fffb; border-left: 5px solid #00a8a8; border-radius: 8px;
+    padding: 10px 16px; margin-top: 18px; font-size: 15px; color: #555;
+  }
+  .finale { text-align: center; font-size: 18px; }
+  .finale .big { font-size: 46px; }
+  .finale code { background: #2d2d3a; color: #f1fa8c; border-radius: 8px; padding: 3px 10px; }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  🏠 <a href="../index.html">入门首页</a> ·
+  🛠️ <a href="setup_guide.html">环境搭建</a> ·
+  🖼️ <a href="previews/gallery.html">案例画廊</a> ·
+  🐍 <a href="python_syntax.html">← 语法魔法学院</a> ·
+  🐢 <b>海龟画图乐园</b>
+</nav>
+
+<div class="hero">
+  <h1>🐢 海龟画图乐园</h1>
+  <p>小海龟最听代码的话！先按按钮指挥它，再看看你"写"出了什么代码～</p>
+</div>
+
+<!-- ============ 关卡 1：按钮遥控器 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 1</span>🎮 按钮遥控器 —— 指挥小海龟</h2>
+  <p class="idea">点下面的按钮，小海龟就会动起来。<b>秘密：</b>你每点一下，右边就会<b>自动长出一行真正的 Python 代码</b>！
+  原来编程就是给计算机下命令呀。试着画一个你喜欢的图案吧！</p>
+
+  <div class="row">
+    <div>
+      <div class="stage">
+        <canvas id="c1-bg" width="520" height="520"></canvas>
+        <canvas id="c1-cur" width="520" height="520"></canvas>
+      </div>
+      <div class="pad">
+        🖊️ 步长
+        <select id="r-step"><option>30</option><option selected>50</option><option>100</option></select>
+        🔄 转角
+        <select id="r-ang"><option>30</option><option selected>45</option><option>60</option><option>90</option><option>120</option></select>
+      </div>
+      <div class="pad">
+        <button class="btn green" id="r-fwd">⬆ 前进</button>
+        <button class="btn" id="r-left">↩ 左转</button>
+        <button class="btn" id="r-right">↪ 右转</button>
+        <button class="btn orange" id="r-pen">✏️ 抬笔</button>
+      </div>
+      <div class="pad">
+        <button class="btn purple" id="r-color">🎨 换个颜色</button>
+        <button class="btn gray" id="r-home">🏠 回家</button>
+        <button class="btn gray" id="r-clear">🧽 清空画布</button>
+      </div>
+    </div>
+    <div class="col">
+      <p style="margin:0 0 8px; font-weight:bold; color:#555">👇 你"写"的程序（自动记录）</p>
+      <div class="code" id="r-code">
+        <div class="line"><span class="kw">import</span> turtle   <span class="cm"># 请出小海龟</span></div>
+      </div>
+      <div class="summary" style="margin-top:14px">💡 <b>发现了吗：</b>forward 是"前进"，left / right 是"左转 / 右转"，括号里的数字叫<b>参数</b>，告诉海龟"走多远、转多少度"。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 关卡 2：坐标寻宝 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 2</span>🗺️ 坐标寻宝 —— 认识 (x, y)</h2>
+  <p class="idea">画布的正中心是 <b>(0, 0)</b>。往右 x 变大，往上 y 变大；往左往下就变成负数。<br>
+  <b>玩法：</b>移动鼠标看看坐标，然后输入宝藏的 x 和 y，让小海龟用 <span class="var">goto</span> 飞过去挖宝藏💎！</p>
+
+  <div class="row">
+    <div>
+      <div class="stage" id="g-stage">
+        <canvas id="c2-grid" width="520" height="520"></canvas>
+        <canvas id="c2-bg" width="520" height="520"></canvas>
+        <canvas id="c2-cur" width="520" height="520"></canvas>
+        <span class="treasure" id="g-gem">💎</span>
+      </div>
+      <div class="pad">
+        <span class="readout" id="g-mouse">🖱️ 鼠标在 (?, ?)</span>
+        <span class="readout" id="g-pos">🐢 小海龟在 (0, 0)</span>
+        <span class="counter-badge" id="g-score">⭐ 宝藏 0 个</span>
+      </div>
+      <div class="pad">
+        x = <input type="number" id="g-x" value="0" step="20" style="width:90px">
+        y = <input type="number" id="g-y" value="0" step="20" style="width:90px">
+        <button class="btn green" id="g-go">🚀 飞过去</button>
+      </div>
+      <div class="verdict" id="g-msg"></div>
+    </div>
+    <div class="col">
+      <p style="margin:0 0 8px; font-weight:bold; color:#555">👇 你使用的代码</p>
+      <div class="code" id="g-code">
+        <div class="line"><span class="kw">import</span> turtle</div>
+        <div class="line">&nbsp;</div>
+        <div class="line" id="g-line">turtle.goto(<span class="num">?</span>, <span class="num">?</span>)   <span class="cm"># 等你的坐标哦</span></div>
+      </div>
+      <div class="summary" style="margin-top:14px">💡 <b>小窍门：</b>把鼠标移到宝藏上，就能"偷看"它的坐标啦！这就是程序员说的"读坐标"。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 关卡 3：for 循环画图形 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 3</span>✨ for 循环 —— 一笔画出神奇图案</h2>
+  <p class="idea">画正方形要重复 4 次"前进 + 转弯"，交给 <b>for 循环</b>一次搞定！
+  转弯角度的秘密：<b>转完一圈正好是 360°</b>，所以 转弯角度 = 360 ÷ 边数。<br>
+  <b>试一试：</b>调好边数和边长再运行，也可以直接点下面的"魔法图案"：</p>
+
+  <div class="row">
+    <div>
+      <div class="stage">
+        <canvas id="c3-bg" width="520" height="520"></canvas>
+        <canvas id="c3-cur" width="520" height="520"></canvas>
+      </div>
+      <div class="pad">
+        🔺 边数 <input type="range" id="p-n" min="3" max="10" value="4">
+        <span class="counter-badge" id="p-nv">4</span>
+        📏 边长 <input type="range" id="p-len" min="60" max="150" value="120" step="10">
+        <span class="counter-badge" id="p-lenv">120</span>
+      </div>
+      <div class="pad">
+        <button class="btn green" id="p-run">▶ 运行代码</button>
+        <span class="readout" id="p-ang">转弯角度 = 360 ÷ 4 = 90°</span>
+        <span class="counter-badge" id="p-badge" style="visibility:hidden">i = 0</span>
+      </div>
+      <div class="pad">
+        魔法图案：
+        <button class="btn" data-preset="tri">🔺 三角形</button>
+        <button class="btn" data-preset="sq">🔲 正方形</button>
+        <button class="btn orange" data-preset="star">⭐ 五角星</button>
+        <button class="btn purple" data-preset="spiral">🌀 彩虹螺旋</button>
+      </div>
+    </div>
+    <div class="col">
+      <p style="margin:0 0 8px; font-weight:bold; color:#555">👇 正在运行的代码</p>
+      <div class="code" id="p-code"></div>
+      <div class="summary" style="margin-top:14px">💡 <b>记住了吗：</b>循环体会被<b>重复执行</b>。五角星的 144° 和螺旋的 59°，都是程序员试出来的"魔法数字"，你也可以换数字试试！</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 关卡 4：填色魔法 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 4</span>🎨 填色魔法 —— begin_fill / end_fill</h2>
+  <p class="idea">光画轮廓不够漂亮？用 <b>begin_fill()</b> 和 <b>end_fill()</b> 把图形里面填满颜色，
+  就像先画好圈圈，再把颜色"倒"进去。<br>
+  <b>试一试：</b>选一个图形和颜色，看看"嘭"的一下填满的瞬间：</p>
+
+  <div class="row">
+    <div>
+      <div class="stage">
+        <canvas id="c4-bg" width="520" height="520"></canvas>
+        <canvas id="c4-cur" width="520" height="520"></canvas>
+      </div>
+      <div class="pad">
+        🔷 图形
+        <select id="f4-shape">
+          <option value="tri">🔺 三角形</option>
+          <option value="sq" selected>🔲 正方形</option>
+          <option value="cir">⭕ 圆形</option>
+          <option value="star">⭐ 五角星</option>
+        </select>
+        🎨 颜色
+        <select id="f4-color">
+          <option value="gold" selected>金色</option>
+          <option value="tomato">番茄红</option>
+          <option value="green">绿色</option>
+          <option value="deepskyblue">天蓝</option>
+          <option value="purple">紫色</option>
+          <option value="hotpink">粉红</option>
+        </select>
+        <button class="btn green" id="f4-run">▶ 画出来并填色</button>
+      </div>
+    </div>
+    <div class="col">
+      <p style="margin:0 0 8px; font-weight:bold; color:#555">👇 正在运行的代码</p>
+      <div class="code" id="f4-code"></div>
+      <div class="summary" style="margin-top:14px">💡 <b>记住了吗：</b>begin_fill() 之后，小海龟会偷偷记住走过的路线；end_fill() 时把路线围成的区域"嘭"地填满。星空案例的五角星就是这样涂色的！</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 关卡 5：函数印章 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 5</span>🧩 函数印章 —— 定义一次，到处盖！</h2>
+  <p class="idea">把画图形的方法打包成<b>函数</b>，就像做好一枚印章。<b>点一点画布</b>，小海龟就会飞过去"盖章"！
+  右边会记录你每次调用函数的代码。<br>
+  <b>试一试：</b>选个印章，在画布上点出一幅属于你的画吧！最后别忘了签名 ✍️</p>
+
+  <div class="row">
+    <div>
+      <div class="stage" id="st-stage" style="cursor:crosshair">
+        <canvas id="c5-bg" width="520" height="520"></canvas>
+        <canvas id="c5-cur" width="520" height="520"></canvas>
+      </div>
+      <div class="pad">
+        🧩 印章
+        <select id="st-shape">
+          <option value="sq" selected>🔲 正方形</option>
+          <option value="tri">🔺 三角形</option>
+          <option value="star">⭐ 五角星</option>
+          <option value="flower">🌸 小花</option>
+        </select>
+        📏 大小
+        <select id="st-size"><option value="40">小</option><option value="60" selected>中</option><option value="80">大</option></select>
+        🎨 颜色
+        <select id="st-color">
+          <option value="#e74c3c" selected>红</option>
+          <option value="#e67e22">橙</option>
+          <option value="#f1c40f">黄</option>
+          <option value="#27ae60">绿</option>
+          <option value="#2980b9">蓝</option>
+          <option value="#8e44ad">紫</option>
+        </select>
+        <button class="btn gray" id="st-clear">🧽 清空</button>
+      </div>
+      <div class="pad">
+        ✍️ 签名 <input type="text" id="st-name" value="小明" maxlength="8">
+        <button class="btn purple" id="st-sign">写上名字 write()</button>
+      </div>
+    </div>
+    <div class="col">
+      <p style="margin:0 0 8px; font-weight:bold; color:#555">👇 你的函数和调用记录</p>
+      <div class="code" id="st-code"></div>
+      <div class="summary" style="margin-top:14px">💡 <b>记住了吗：</b>函数就是"打包好的魔法"。小屋案例的 <span class="var">draw_rect</span> 就是这样一枚印章——定义一次，想在哪里用就在哪里用！</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 关卡 6：随机烟花 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 6</span>🎆 随机烟花 —— random 的惊喜</h2>
+  <p class="idea"><b>random</b> 模块就像骰子魔法师：<b>randint</b> 摇一个随机整数，<b>choice</b> 从列表里随机挑一个。
+  用它来放烟花，每一次都开得不一样！<br>
+  <b>试一试：</b>多点几次"放烟花"，看看夜空会不会重复：</p>
+
+  <div class="row">
+    <div>
+      <div class="stage" style="border-color:#3b3b6d">
+        <canvas id="c6-bg" width="520" height="520"></canvas>
+        <canvas id="c6-cur" width="520" height="520"></canvas>
+      </div>
+      <div class="pad">
+        <button class="btn orange" id="fw-run">🎆 放烟花</button>
+        <button class="btn gray" id="fw-clear">🌃 清空夜空</button>
+        <span class="counter-badge" id="fw-badge" style="visibility:hidden">第 1 朵</span>
+      </div>
+    </div>
+    <div class="col">
+      <p style="margin:0 0 8px; font-weight:bold; color:#555">👇 烟花背后的代码</p>
+      <div class="code">
+        <div class="line"><span class="kw">import</span> random</div>
+        <div class="line">colors = [<span class="str">"red", "gold", "deepskyblue", "hotpink", "green"</span>]</div>
+        <div class="line">&nbsp;</div>
+        <div class="line"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):            <span class="cm"># 放 5 朵烟花</span></div>
+        <div class="line">    x = random.<span class="fn">randint</span>(<span class="num">-200</span>, <span class="num">200</span>)   <span class="cm"># 随机位置</span></div>
+        <div class="line">    y = random.<span class="fn">randint</span>(<span class="num">-60</span>, <span class="num">220</span>)</div>
+        <div class="line">    turtle.penup()</div>
+        <div class="line" id="fw-l1">    turtle.goto(x, y)</div>
+        <div class="line" id="fw-l2">    turtle.pencolor(random.<span class="fn">choice</span>(colors))</div>
+        <div class="line">    <span class="kw">for</span> a <span class="kw">in</span> <span class="fn">range</span>(<span class="num">0</span>, <span class="num">360</span>, <span class="num">45</span>):   <span class="cm"># 8 个方向</span></div>
+        <div class="line">        turtle.setheading(a)</div>
+        <div class="line">        turtle.forward(<span class="num">15</span>)     <span class="cm"># 抬笔空走到光芒起点</span></div>
+        <div class="line">        turtle.pendown()</div>
+        <div class="line" id="fw-l3">        turtle.forward(<span class="num">22</span>)     <span class="cm"># 画出光芒</span></div>
+        <div class="line">        turtle.penup()</div>
+        <div class="line">        turtle.goto(x, y)       <span class="cm"># 回到花心</span></div>
+      </div>
+      <div class="summary" style="margin-top:14px">💡 <b>记住了吗：</b>星空案例就是这样用 random 撒星星的！试试把 45 改成 30，光芒就会变成 12 根。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 毕业 ============ -->
+<section class="card finale">
+  <div class="big">🎓🐢</div>
+  <p><b>太棒了！</b>你已经学会用 forward、left、goto、for 循环、填色、函数和 random 指挥小海龟了！</p>
+  <p>下一步：在电脑上安装好的 Python 里，运行真正的海龟程序 ——
+  <code>python3 01_rainbow_spiral.py</code></p>
+  <a href="python_syntax.html"><button class="btn" style="font-size:18px">🐍 回去复习语法魔法学院 →</button></a>
+</section>
+
+<script>
+function $(id) { return document.getElementById(id); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function beep(freq, dur) {
+  try {
+    var ac = beep._ac || (beep._ac = new (window.AudioContext || window.webkitAudioContext)());
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.frequency.value = freq; g.gain.value = 0.08;
+    o.start(); o.stop(ac.currentTime + (dur || 0.12));
+  } catch (e) {}
+}
+
+/* ================= 小海龟引擎 ================= */
+function makeTurtle(bgId, curId) {
+  var bg = $(bgId), cur = $(curId);
+  var dctx = bg.getContext("2d"), cctx = cur.getContext("2d");
+  var W = bg.width, H = bg.height;
+  var t = { x: 0, y: 0, h: 0, down: true, color: "#e74c3c", width: 3,
+            filling: false, fillbuf: [], fillcolor: "#f1c40f" };
+  function px(x, y) { return [W / 2 + x, H / 2 - y]; }
+  function drawCursor() {
+    cctx.clearRect(0, 0, W, H);
+    var p = px(t.x, t.y);
+    cctx.save();
+    cctx.translate(p[0], p[1]);
+    cctx.rotate(-t.h * Math.PI / 180);
+    if (!t.down) cctx.globalAlpha = 0.4;
+    cctx.fillStyle = t.color;
+    cctx.strokeStyle = "#2d3436";
+    cctx.lineWidth = 1.5;
+    cctx.beginPath();
+    cctx.moveTo(13, 0); cctx.lineTo(-8, 8); cctx.lineTo(-4, 0); cctx.lineTo(-8, -8);
+    cctx.closePath(); cctx.fill(); cctx.stroke();
+    cctx.restore();
+  }
+  async function moveTo(x1, y1, speed) {
+    var x0 = t.x, y0 = t.y;
+    var dist = Math.hypot(x1 - x0, y1 - y0);
+    var steps = Math.max(1, Math.round(dist / 3));
+    var lx = x0, ly = y0;
+    for (var s = 1; s <= steps; s++) {
+      var nx = x0 + (x1 - x0) * s / steps, ny = y0 + (y1 - y0) * s / steps;
+      if (t.down) {
+        var a = px(lx, ly), b = px(nx, ny);
+        dctx.strokeStyle = t.color; dctx.lineWidth = t.width; dctx.lineCap = "round";
+        dctx.beginPath(); dctx.moveTo(a[0], a[1]); dctx.lineTo(b[0], b[1]); dctx.stroke();
+      }
+      lx = nx; ly = ny; t.x = nx; t.y = ny;
+      if (t.filling) t.fillbuf.push([nx, ny]);
+      drawCursor();
+      await sleep(speed);
+    }
+  }
+  async function forward(d, speed) {
+    var rad = t.h * Math.PI / 180;
+    await moveTo(t.x + d * Math.cos(rad), t.y + d * Math.sin(rad), speed);
+  }
+  async function turn(a) {
+    var h0 = t.h, steps = 8;
+    for (var s = 1; s <= steps; s++) {
+      t.h = h0 + a * s / steps;
+      drawCursor();
+      await sleep(16);
+    }
+    t.h = ((h0 + a) % 360 + 360) % 360;
+    drawCursor();
+  }
+  drawCursor();
+  return {
+    state: t,
+    forward: forward,
+    left: async function (a) { await turn(a); },
+    right: async function (a) { await turn(-a); },
+    goto: async function (x, y, speed) { await moveTo(x, y, speed); },
+    penup: function () { t.down = false; drawCursor(); },
+    pendown: function () { t.down = true; drawCursor(); },
+    pencolor: function (c) { t.color = c; drawCursor(); },
+    clear: function () { dctx.clearRect(0, 0, W, H); },
+    home: async function () { await moveTo(0, 0, 10); t.h = 0; drawCursor(); },
+    reset: function () { dctx.clearRect(0, 0, W, H); t.x = 0; t.y = 0; t.h = 0; drawCursor(); },
+    setheading: function (a) { t.h = ((a % 360) + 360) % 360; drawCursor(); },
+    beginFill: function (c) { t.filling = true; t.fillcolor = c; t.fillbuf = [[t.x, t.y]]; },
+    endFill: function () {
+      if (t.fillbuf.length > 2) {
+        dctx.beginPath();
+        var p0 = px(t.fillbuf[0][0], t.fillbuf[0][1]);
+        dctx.moveTo(p0[0], p0[1]);
+        for (var i = 1; i < t.fillbuf.length; i++) {
+          var p = px(t.fillbuf[i][0], t.fillbuf[i][1]);
+          dctx.lineTo(p[0], p[1]);
+        }
+        dctx.closePath();
+        dctx.fillStyle = t.fillcolor;
+        dctx.fill();
+        dctx.strokeStyle = t.color; dctx.lineWidth = t.width; dctx.stroke();
+      }
+      t.filling = false; t.fillbuf = [];
+    },
+    circle: async function (r, speed) {
+      var rad = t.h * Math.PI / 180;
+      var cx = t.x + r * Math.cos(rad + Math.PI / 2), cy = t.y + r * Math.sin(rad + Math.PI / 2);
+      var start = Math.atan2(t.y - cy, t.x - cx);
+      var h0 = t.h, steps = 36;
+      for (var i = 1; i <= steps; i++) {
+        var a = start + Math.PI * 2 * i / steps;
+        await moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a), speed);
+        t.h = (h0 + 360 * i / steps) % 360;
+      }
+      drawCursor();
+    },
+    write: function (text, size) {
+      var p = px(t.x, t.y);
+      dctx.font = 'bold ' + size + 'px "PingFang SC", Arial';
+      dctx.fillStyle = t.color;
+      dctx.fillText(text, p[0], p[1]);
+    }
+  };
+}
+
+/* ================= 关卡 1：按钮遥控器 ================= */
+var t1 = makeTurtle("c1-bg", "c1-cur");
+var palette = ["#e74c3c", "#e67e22", "#f1c40f", "#27ae60", "#2980b9", "#8e44ad", "#e84393"];
+var pyNames = ["red", "orange", "gold", "green", "deepskyblue", "purple", "hotpink"];
+var ci = 0, busy1 = false;
+
+function logCode(text) {
+  var box = $("r-code");
+  var d = document.createElement("div");
+  d.className = "line hl";
+  d.innerHTML = text;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+  setTimeout(function () { d.classList.remove("hl"); }, 700);
+}
+async function guard1(fn) {
+  if (busy1) return;
+  busy1 = true;
+  await fn();
+  busy1 = false;
+}
+$("r-fwd").addEventListener("click", function () {
+  var d = parseInt($("r-step").value);
+  guard1(async function () { await t1.forward(d, 12); logCode('turtle.forward(<span class="num">' + d + "</span>)"); });
+});
+$("r-left").addEventListener("click", function () {
+  var a = parseInt($("r-ang").value);
+  guard1(async function () { await t1.left(a); logCode('turtle.left(<span class="num">' + a + "</span>)"); });
+});
+$("r-right").addEventListener("click", function () {
+  var a = parseInt($("r-ang").value);
+  guard1(async function () { await t1.right(a); logCode('turtle.right(<span class="num">' + a + "</span>)"); });
+});
+$("r-pen").addEventListener("click", function () {
+  guard1(async function () {
+    if (t1.state.down) { t1.penup(); $("r-pen").textContent = "🖊️ 落笔"; logCode("turtle.penup()"); }
+    else { t1.pendown(); $("r-pen").textContent = "✏️ 抬笔"; logCode("turtle.pendown()"); }
+    beep(500, .06);
+  });
+});
+$("r-color").addEventListener("click", function () {
+  guard1(async function () {
+    ci = (ci + 1) % palette.length;
+    t1.pencolor(palette[ci]);
+    beep(600 + ci * 60, .08);
+    logCode('turtle.pencolor(<span class="str">"' + pyNames[ci] + '"</span>)');
+  });
+});
+$("r-home").addEventListener("click", function () {
+  guard1(async function () { await t1.home(); logCode("turtle.home()"); });
+});
+$("r-clear").addEventListener("click", function () {
+  guard1(async function () { t1.clear(); logCode("turtle.clear()"); });
+});
+
+/* ================= 关卡 2：坐标寻宝 ================= */
+var t2 = makeTurtle("c2-bg", "c2-cur");
+t2.pencolor("#00a8a8");
+var gem = { x: 0, y: 0 }, score = 0, busy2 = false;
+
+(function drawGrid() {
+  var ctx = $("c2-grid").getContext("2d");
+  ctx.strokeStyle = "#eef4f6"; ctx.lineWidth = 1;
+  for (var g = 0; g <= 520; g += 40) {
+    ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, 520); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(520, g); ctx.stroke();
+  }
+  ctx.strokeStyle = "#b2bec3"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(260, 0); ctx.lineTo(260, 520); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 260); ctx.lineTo(520, 260); ctx.stroke();
+  ctx.fillStyle = "#95a5a6"; ctx.font = "12px Menlo";
+  for (var v = -200; v <= 200; v += 80) {
+    if (v !== 0) {
+      ctx.fillText(v, 260 + v + 4, 260 - 6);
+      ctx.fillText(v, 260 + 6, 260 - v + 4);
+    }
+  }
+  ctx.fillText("(0, 0)", 266, 274);
+})();
+
+function placeGem() {
+  gem.x = (Math.floor(Math.random() * 11) - 5) * 40;
+  gem.y = (Math.floor(Math.random() * 11) - 5) * 40;
+  var el = $("g-gem");
+  el.style.left = (260 + gem.x) + "px";
+  el.style.top = (260 - gem.y) + "px";
+}
+placeGem();
+
+$("g-stage").addEventListener("mousemove", function (e) {
+  var r = $("g-stage").getBoundingClientRect();
+  var x = Math.round((e.clientX - r.left) * (520 / r.width) - 260);
+  var y = Math.round(260 - (e.clientY - r.top) * (520 / r.height));
+  $("g-mouse").textContent = "🖱️ 鼠标在 (" + x + ", " + y + ")";
+});
+$("g-go").addEventListener("click", async function () {
+  if (busy2) return;
+  busy2 = true;
+  var x = parseInt($("g-x").value) || 0;
+  var y = parseInt($("g-y").value) || 0;
+  $("g-line").innerHTML = 'turtle.goto(<span class="num">' + x + '</span>, <span class="num">' + y + "</span>)";
+  await t2.goto(x, y, 10);
+  $("g-pos").textContent = "🐢 小海龟在 (" + Math.round(t2.state.x) + ", " + Math.round(t2.state.y) + ")";
+  if (Math.abs(x - gem.x) <= 30 && Math.abs(y - gem.y) <= 30) {
+    score += 1;
+    $("g-score").textContent = "⭐ 宝藏 " + score + " 个";
+    $("g-msg").innerHTML = "🎉 挖到宝藏啦！它就在 (" + gem.x + ", " + gem.y + ")，新宝藏已经藏好咯～";
+    beep(660, .1); setTimeout(function(){ beep(880, .1); }, 120); setTimeout(function(){ beep(1100, .2); }, 240);
+    placeGem();
+  } else {
+    $("g-msg").innerHTML = "🤔 还差一点！宝藏其实在 (" + gem.x + ", " + gem.y + ")，看看你输的 (" + x + ", " + y + ") 差在哪？";
+    beep(300, .15);
+  }
+  busy2 = false;
+});
+
+/* ================= 关卡 3：for 循环画图形 ================= */
+var t3 = makeTurtle("c3-bg", "c3-cur");
+t3.pencolor("#8e44ad");
+var program = "poly", busy3 = false;
+
+function fmtAngle(a) {
+  return Math.abs(a - Math.round(a)) < 1e-9 ? String(Math.round(a)) : a.toFixed(1);
+}
+function renderProg() {
+  var n = parseInt($("p-n").value), len = parseInt($("p-len").value);
+  var html = "";
+  if (program === "poly") {
+    var ang = 360 / n;
+    html =
+      '<div class="line" id="p-l1"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">' + n + "</span>):</div>" +
+      '<div class="line" id="p-l2">    turtle.forward(<span class="num">' + len + "</span>)</div>" +
+      '<div class="line" id="p-l3">    turtle.left(<span class="num">' + fmtAngle(ang) + '</span>)   <span class="cm"># 360 ÷ ' + n + "</span></div>";
+  } else if (program === "star") {
+    html =
+      '<div class="line" id="p-l1"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):</div>' +
+      '<div class="line" id="p-l2">    turtle.forward(<span class="num">170</span>)</div>' +
+      '<div class="line" id="p-l3">    turtle.right(<span class="num">144</span>)   <span class="cm"># 五角星的魔法角度</span></div>';
+  } else {
+    html =
+      '<div class="line" id="p-l0">colors = [<span class="str">"red", "orange", "gold", "green", "deepskyblue", "purple"</span>]</div>' +
+      '<div class="line" id="p-l1"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">60</span>):</div>' +
+      '<div class="line" id="p-l2">    turtle.pencolor(colors[i % <span class="num">6</span>])</div>' +
+      '<div class="line" id="p-l3">    turtle.forward(i * <span class="num">3</span>)</div>' +
+      '<div class="line" id="p-l4">    turtle.left(<span class="num">59</span>)</div>';
+  }
+  $("p-code").innerHTML = html;
+}
+function updatePolyInfo() {
+  var n = parseInt($("p-n").value), len = parseInt($("p-len").value);
+  $("p-nv").textContent = n;
+  $("p-lenv").textContent = len;
+  $("p-ang").textContent = "转弯角度 = 360 ÷ " + n + " = " + fmtAngle(360 / n) + "°";
+}
+$("p-n").addEventListener("input", function () { program = "poly"; updatePolyInfo(); renderProg(); });
+$("p-len").addEventListener("input", function () { program = "poly"; updatePolyInfo(); renderProg(); });
+
+document.querySelectorAll("[data-preset]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    if (busy3) return;
+    var p = btn.getAttribute("data-preset");
+    if (p === "tri") { program = "poly"; $("p-n").value = 3; $("p-len").value = 150; }
+    else if (p === "sq") { program = "poly"; $("p-n").value = 4; $("p-len").value = 120; }
+    else program = p;
+    updatePolyInfo(); renderProg();
+    runProg();
+  });
+});
+
+async function runProg() {
+  if (busy3) return;
+  busy3 = true;
+  $("p-run").disabled = true;
+  t3.reset();
+  var badge = $("p-badge");
+  badge.style.visibility = "visible";
+  var lines = ["p-l0", "p-l1", "p-l2", "p-l3", "p-l4"];
+  function hl(id) {
+    lines.forEach(function (l) { var el = $(l); if (el) el.classList.remove("hl"); });
+    var el = $(id); if (el) el.classList.add("hl");
+  }
+  if (program === "poly") {
+    var n = parseInt($("p-n").value), len = parseInt($("p-len").value), ang = 360 / n;
+    for (var i = 0; i < n; i++) {
+      badge.textContent = "i = " + i;
+      hl("p-l2"); await t3.forward(len, 8);
+      hl("p-l3"); await t3.left(ang);
+    }
+  } else if (program === "star") {
+    for (var j = 0; j < 5; j++) {
+      badge.textContent = "i = " + j;
+      hl("p-l2"); await t3.forward(170, 8);
+      hl("p-l3"); await t3.right(144);
+    }
+  } else {
+    var colors = ["red", "orange", "gold", "green", "deepskyblue", "purple"];
+    var hex = { red: "#e74c3c", orange: "#e67e22", gold: "#f1c40f", green: "#27ae60", deepskyblue: "#00bfff", purple: "#8e44ad" };
+    for (var k = 0; k < 60; k++) {
+      badge.textContent = "i = " + k;
+      hl("p-l2"); t3.pencolor(hex[colors[k % 6]]);
+      await sleep(30);
+      hl("p-l3"); await t3.forward(k * 3, 3);
+      hl("p-l4"); await t3.left(59);
+    }
+  }
+  hl(null);
+  badge.style.visibility = "hidden";
+  beep(880, .15);
+  $("p-run").disabled = false;
+  busy3 = false;
+}
+$("p-run").addEventListener("click", runProg);
+
+updatePolyInfo();
+renderProg();
+
+/* ================= 关卡 4：填色魔法 ================= */
+var t4 = makeTurtle("c4-bg", "c4-cur");
+var f4Busy = false;
+var F4HEX = { gold: "#f1c40f", tomato: "#ff6347", green: "#27ae60", deepskyblue: "#00bfff", purple: "#8e44ad", hotpink: "#ff69b4" };
+var F4SHAPES = {
+  tri:  { n: 3, side: 150, turn: 120, dir: "left",  gx: -75, gy: -60 },
+  sq:   { n: 4, side: 130, turn: 90,  dir: "left",  gx: -65, gy: -65 },
+  cir:  { circle: 80,                              gx: 0,   gy: -80 },
+  star: { n: 5, side: 170, turn: 144, dir: "right", gx: -85, gy: -40 }
+};
+function renderF4() {
+  var s = F4SHAPES[$("f4-shape").value];
+  var col = $("f4-color").value;
+  var mid = s.circle
+    ? '<div class="line" id="f4-l4">turtle.circle(<span class="num">80</span>)</div>'
+    : '<div class="line" id="f4-l4"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">' + s.n + "</span>):</div>" +
+      '<div class="line" id="f4-l5">    turtle.forward(<span class="num">' + s.side + "</span>)</div>" +
+      '<div class="line" id="f4-l6">    turtle.' + s.dir + '(<span class="num">' + s.turn + "</span>)</div>";
+  $("f4-code").innerHTML =
+    '<div class="line">turtle.penup()</div>' +
+    '<div class="line">turtle.goto(<span class="num">' + s.gx + '</span>, <span class="num">' + s.gy + '</span>)   <span class="cm"># 走到起点</span></div>' +
+    '<div class="line">turtle.pendown()</div>' +
+    '<div class="line" id="f4-l1">turtle.fillcolor(<span class="str">"' + col + '"</span>)</div>' +
+    '<div class="line" id="f4-l2">turtle.begin_fill()   <span class="cm"># 开始记路线</span></div>' +
+    mid +
+    '<div class="line" id="f4-l7">turtle.end_fill()     <span class="cm"># 嘭！填满啦</span></div>';
+}
+function f4hl(id) {
+  ["f4-l1", "f4-l2", "f4-l4", "f4-l5", "f4-l6", "f4-l7"].forEach(function (l) {
+    var el = $(l); if (el) el.classList.remove("hl");
+  });
+  var el = $(id); if (el) el.classList.add("hl");
+}
+$("f4-shape").addEventListener("change", renderF4);
+$("f4-color").addEventListener("change", renderF4);
+$("f4-run").addEventListener("click", async function () {
+  if (f4Busy) return;
+  f4Busy = true;
+  $("f4-run").disabled = true;
+  var s = F4SHAPES[$("f4-shape").value];
+  var col = $("f4-color").value, hex = F4HEX[col];
+  t4.reset();
+  t4.pencolor(hex);
+  f4hl("f4-l1"); await sleep(350);
+  t4.penup(); await t4.goto(s.gx, s.gy, 6); t4.pendown();
+  f4hl("f4-l2"); t4.beginFill(hex); await sleep(350);
+  if (s.circle) {
+    f4hl("f4-l4");
+    await t4.circle(s.circle, 4);
+  } else {
+    for (var i = 0; i < s.n; i++) {
+      f4hl("f4-l5"); await t4.forward(s.side, 6);
+      f4hl("f4-l6");
+      if (s.dir === "left") await t4.left(s.turn); else await t4.right(s.turn);
+    }
+  }
+  f4hl("f4-l7");
+  await sleep(250);
+  t4.endFill();
+  beep(523, .1); setTimeout(function () { beep(784, .18); }, 110);
+  await sleep(700);
+  f4hl(null);
+  $("f4-run").disabled = false;
+  f4Busy = false;
+});
+renderF4();
+
+/* ================= 关卡 5：函数印章 ================= */
+var t5 = makeTurtle("c5-bg", "c5-cur");
+var stBusy = false;
+var STDEF = {
+  sq:     { call: "画正方形", param: "边长", n: 4, turn: 90,  dir: "right",
+            def: '<span class="kw">def</span> <span class="fn">画正方形</span>(边长):' },
+  tri:    { call: "画三角形", param: "边长", n: 3, turn: 120, dir: "left",
+            def: '<span class="kw">def</span> <span class="fn">画三角形</span>(边长):' },
+  star:   { call: "画五角星", param: "边长", n: 5, turn: 144, dir: "right",
+            def: '<span class="kw">def</span> <span class="fn">画五角星</span>(边长):' },
+  flower: { call: "画小花",   param: "半径", flower: true,
+            def: '<span class="kw">def</span> <span class="fn">画小花</span>(半径):' }
+};
+function renderStDef() {
+  var d = STDEF[$("st-shape").value];
+  var body = d.flower
+    ? '<div class="line">    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">6</span>):</div>' +
+      '<div class="line">        turtle.circle(半径)</div>' +
+      '<div class="line">        turtle.left(<span class="num">60</span>)</div>'
+    : '<div class="line">    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">' + d.n + "</span>):</div>" +
+      '<div class="line">        turtle.forward(' + d.param + ")</div>" +
+      '<div class="line">        turtle.' + d.dir + '(<span class="num">' + d.turn + "</span>)</div>";
+  $("st-code").innerHTML =
+    '<div class="line">' + d.def + '</div>' + body +
+    '<div class="line">&nbsp;</div>' +
+    '<div class="line"><span class="cm"># 👇 点画布盖章，你的调用会记录在这里</span></div>';
+}
+function stLog(html) {
+  var box = $("st-code");
+  var d = document.createElement("div");
+  d.className = "line hl";
+  d.innerHTML = html;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+  setTimeout(function () { d.classList.remove("hl"); }, 800);
+}
+async function stampAt(x, y) {
+  var d = STDEF[$("st-shape").value];
+  var size = parseInt($("st-size").value);
+  var color = $("st-color").value;
+  t5.pencolor(color);
+  t5.penup();
+  await t5.goto(x, y, 4);
+  t5.pendown();
+  if (d.flower) {
+    for (var i = 0; i < 6; i++) { await t5.circle(size / 2, 0.5); await t5.left(60); }
+    stLog(d.call + '(<span class="num">' + size / 2 + '</span>)   <span class="cm"># 盖章在 (' + x + ", " + y + ")</span>");
+  } else {
+    for (var j = 0; j < d.n; j++) {
+      await t5.forward(size, 2);
+      if (d.dir === "left") await t5.left(d.turn); else await t5.right(d.turn);
+    }
+    stLog(d.call + '(<span class="num">' + size + '</span>)   <span class="cm"># 盖章在 (' + x + ", " + y + ")</span>");
+  }
+  beep(700, .07);
+}
+$("st-stage").addEventListener("click", async function (e) {
+  if (stBusy) return;
+  stBusy = true;
+  var r = $("st-stage").getBoundingClientRect();
+  var x = Math.round(((e.clientX - r.left) * (520 / r.width) - 260) / 10) * 10;
+  var y = Math.round((260 - (e.clientY - r.top) * (520 / r.height)) / 10) * 10;
+  await stampAt(x, y);
+  stBusy = false;
+});
+$("st-shape").addEventListener("change", renderStDef);
+$("st-clear").addEventListener("click", function () { t5.clear(); });
+$("st-sign").addEventListener("click", async function () {
+  if (stBusy) return;
+  stBusy = true;
+  var name = ($("st-name").value || "小明").trim() || "小明";
+  t5.penup();
+  await t5.goto(-250, -230, 4);
+  t5.write(name, 28);
+  stLog('turtle.write(<span class="str">"' + name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</span>", font=("Arial", <span class="num">28</span>, <span class="str">"bold"</span>))');
+  beep(880, .1);
+  stBusy = false;
+});
+renderStDef();
+
+/* ================= 关卡 6：随机烟花 ================= */
+var t6 = makeTurtle("c6-bg", "c6-cur");
+var ctx6 = $("c6-bg").getContext("2d");
+var fwBusy = false;
+var FWC = { red: "#ff6b6b", gold: "#ffd93d", deepskyblue: "#00bfff", hotpink: "#ff69b4", green: "#6bff8f" };
+function nightSky() {
+  ctx6.fillStyle = "#191936";
+  ctx6.fillRect(0, 0, 520, 520);
+}
+nightSky();
+t6.penup();
+$("fw-clear").addEventListener("click", nightSky);
+function fwhl(id) {
+  ["fw-l1", "fw-l2", "fw-l3"].forEach(function (l) { $(l).classList.remove("hl"); });
+  if (id) $(id).classList.add("hl");
+}
+$("fw-run").addEventListener("click", async function () {
+  if (fwBusy) return;
+  fwBusy = true;
+  $("fw-run").disabled = true;
+  var badge = $("fw-badge");
+  badge.style.visibility = "visible";
+  var names = ["red", "gold", "deepskyblue", "hotpink", "green"];
+  t6.penup();
+  for (var i = 0; i < 5; i++) {
+    var x = Math.floor(Math.random() * 401) - 200;
+    var y = Math.floor(Math.random() * 281) - 60;
+    badge.textContent = "第 " + (i + 1) + " 朵 (" + x + ", " + y + ")";
+    fwhl("fw-l1");
+    await t6.goto(x, y, 1.5);
+    fwhl("fw-l2");
+    t6.pencolor(FWC[names[Math.floor(Math.random() * 5)]]);
+    beep(180 + i * 60, .1);
+    await sleep(120);
+    fwhl("fw-l3");
+    for (var a = 0; a < 360; a += 45) {
+      t6.setheading(a);
+      await t6.forward(15, 1);
+      t6.pendown();
+      await t6.forward(22, 1);
+      t6.penup();
+      await t6.goto(x, y, 1);
+    }
+    beep(900 + i * 80, .08);
+  }
+  fwhl(null);
+  badge.style.visibility = "hidden";
+  $("fw-run").disabled = false;
+  fwBusy = false;
+});
+</script>
+</body>
+</html>

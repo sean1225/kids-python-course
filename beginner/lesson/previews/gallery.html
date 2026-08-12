@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>少儿编程 Turtle 案例预览</title>
+<style>
+  body { font-family: "PingFang SC", sans-serif; background: #f0f4f8; margin: 0; padding: 32px; }
+  h1 { text-align: center; color: #2c3e50; }
+  .sub { text-align: center; color: #7f8c8d; margin-top: -12px; margin-bottom: 32px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; max-width: 1200px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+  .card img { width: 100%; display: block; background: #000; }
+  .card .body { padding: 16px 20px 20px; }
+  .card h2 { margin: 0 0 4px; font-size: 20px; color: #2c3e50; }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; color: #fff; margin-bottom: 8px; }
+  .b1 { background: #2ecc71; } .b2 { background: #f39c12; } .b3 { background: #e74c3c; }
+  .tags { margin: 6px 0 10px; }
+  .tag { display: inline-block; background: #ecf0f1; color: #34495e; font-size: 12px;
+         border-radius: 6px; padding: 2px 8px; margin: 2px 4px 2px 0; }
+  p { font-size: 14px; color: #555; line-height: 1.7; margin: 6px 0; }
+  .challenge { background: #fffbe6; border-left: 4px solid #f1c40f; padding: 8px 12px;
+               border-radius: 6px; font-size: 13px; color: #666; }
+</style>
+</head>
+<body>
+<h1>🐢 少儿编程 Turtle 案例预览</h1>
+<p class="sub">共 6 个候选案例 · 难度循序渐进 · 均为标准 turtle 库代码，无需安装任何依赖</p>
+<div class="grid">
+
+  <div class="card">
+    <img src="01_rainbow_spiral.png" alt="彩虹螺旋">
+    <div class="body">
+      <span class="badge b1">⭐ 入门</span>
+      <h2>01 彩虹螺旋</h2>
+      <div class="tags"><span class="tag">for 循环</span><span class="tag">列表</span><span class="tag">取模 %</span><span class="tag">变量递增</span></div>
+      <p>几行代码就画出炫酷图案，第一节课就能给孩子强烈的成就感。改一个角度数字，图案立刻大变样，是理解"参数"最好的直觉教材。</p>
+      <div class="challenge">课堂挑战：把 59 改成 60 / 90 / 121，看看图案怎么变？</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="02_starry_sky.png" alt="梦幻星空">
+    <div class="body">
+      <span class="badge b1">⭐ 入门</span>
+      <h2>02 梦幻星空</h2>
+      <div class="tags"><span class="tag">自定义函数</span><span class="tag">参数</span><span class="tag">random 随机</span><span class="tag">坐标系</span><span class="tag">填充</span></div>
+      <p>第一次接触"函数"：把画一颗星星封装成 draw_star()，再用随机数撒满天空。孩子能直观理解 (x, y) 坐标，每次运行结果都不一样，充满期待感。</p>
+      <div class="challenge">课堂挑战：画出你自己的星座，或加一栋亮灯的小房子。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="03_spirograph.png" alt="几何万花尺">
+    <div class="body">
+      <span class="badge b2">⭐⭐ 进阶</span>
+      <h2>03 几何万花尺</h2>
+      <div class="tags"><span class="tag">循环嵌套</span><span class="tag">角度均分</span><span class="tag">数学对称</span></div>
+      <p>编程与数学的完美结合：外循环控制圈数、内循环均分 360°。孩子会主动问"为什么 18 个圆正好围成一圈？"——这正是除法与角度最自然的应用场景。</p>
+      <div class="challenge">课堂挑战：把 18 改成 12 或 24，数一数花瓣数量怎么变？</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="04_my_house.png" alt="温馨小屋">
+    <div class="body">
+      <span class="badge b2">⭐⭐ 进阶</span>
+      <h2>04 温馨小屋</h2>
+      <div class="tags"><span class="tag">函数拆解</span><span class="tag">自顶向下设计</span><span class="tag">坐标规划</span></div>
+      <p>培养"工程思维"的一课：大画面拆成小图形（长方形+三角形+圆形），每个函数各司其职。孩子学会动手画之前先规划坐标，这是从"写代码"到"做设计"的跃迁。</p>
+      <div class="challenge">课堂挑战：加烟囱和炊烟，或画出门前的栅栏。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="05_koch_snowflake.png" alt="递归雪花">
+    <div class="body">
+      <span class="badge b3">⭐⭐⭐ 提高</span>
+      <h2>05 递归雪花</h2>
+      <div class="tags"><span class="tag">递归</span><span class="tag">分形</span><span class="tag">倍数增长</span></div>
+      <p>递归是最抽象的编程概念之一，但雪花让它变得看得见：每条边里都藏着一模一样的自己。level 每 +1 边数翻 4 倍，孩子能亲身体会"指数增长"的威力。</p>
+      <div class="challenge">课堂挑战：把 level 改成 2 或 4（别超过 4，不然要等很久哦）。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="06_catch_ball.png" alt="接球大作战">
+    <div class="body">
+      <span class="badge b3">⭐⭐⭐ 提高</span>
+      <h2>06 接球大作战</h2>
+      <div class="tags"><span class="tag">键盘事件</span><span class="tag">游戏循环</span><span class="tag">碰撞判断</span><span class="tag">全局变量</span></div>
+      <p>从"画画"升级到"做游戏"！键盘控制、定时器驱动的游戏循环、碰撞检测、计分——游戏编程的四大核心一网打尽。孩子可以玩自己写的游戏，成就感爆棚。</p>
+      <div class="challenge">课堂挑战：每得 5 分小球加速；或增加 3 条生命值。</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 语法魔法学院 · 互动版</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 16px 60px;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #fff9e6 0%, #e8f7ff 50%, #fde8ff 100%);
+    color: #333;
+  }
+  .topbar {
+    max-width: 900px; margin: 16px auto 0; display: flex; gap: 12px; align-items: center;
+    font-size: 14px;
+  }
+  .topbar a { color: #6c5ce7; text-decoration: none; font-weight: bold; }
+  .topbar a:hover { text-decoration: underline; }
+  .hero { text-align: center; padding: 28px 0 8px; }
+  .hero h1 { font-size: 34px; margin: 0; color: #2d3436; }
+  .hero p { color: #777; font-size: 16px; }
+  .card {
+    max-width: 900px; margin: 28px auto; background: #fff;
+    border-radius: 20px; padding: 26px 30px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.08);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 24px; }
+  .card .idea { color: #777; font-size: 15px; margin: 6px 0 18px; line-height: 1.8; }
+  .badge {
+    display: inline-block; background: #6c5ce7; color: #fff; font-size: 12px;
+    border-radius: 999px; padding: 2px 12px; margin-right: 8px; vertical-align: 4px;
+  }
+  .row { display: flex; gap: 20px; flex-wrap: wrap; }
+  .col { flex: 1; min-width: 300px; }
+  /* 代码面板 */
+  .code {
+    background: #2d2d3a; color: #f8f8f2; border-radius: 12px;
+    padding: 14px 18px; font-family: Menlo, Consolas, monospace;
+    font-size: 15px; line-height: 2; overflow-x: auto;
+  }
+  .code .line { padding: 0 8px; border-radius: 6px; transition: background .25s, opacity .25s; white-space: pre; }
+  .code .line.hl { background: rgba(80, 250, 123, .28); box-shadow: inset 3px 0 0 #50fa7b; }
+  .code .line.dim { opacity: .3; }
+  .kw { color: #ff79c6; } .str { color: #f1fa8c; } .num { color: #bd93f9; }
+  .fn { color: #50fa7b; } .cm { color: #8b95a7; } .var { color: #8be9fd; }
+  /* 控制台 */
+  .console {
+    background: #1e1e28; color: #7cfc00; border-radius: 12px;
+    padding: 12px 18px; font-family: Menlo, Consolas, monospace;
+    font-size: 15px; line-height: 1.9; min-height: 70px; max-height: 220px; overflow-y: auto;
+  }
+  .console .tip { color: #566; }
+  /* 控件 */
+  .btn {
+    border: none; border-radius: 12px; padding: 10px 22px; font-size: 16px;
+    font-weight: bold; color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    box-shadow: 0 4px 12px rgba(108, 92, 231, .35); transition: transform .15s;
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.03); }
+  .btn:active { transform: scale(.95); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn.green { background: linear-gradient(135deg, #00b894, #55efc4); box-shadow: 0 4px 12px rgba(0,184,148,.35); }
+  .btn.orange { background: linear-gradient(135deg, #e17055, #fab1a0); box-shadow: 0 4px 12px rgba(225,112,85,.35); }
+  input[type=text], input[type=number] {
+    border: 2px solid #dfe6e9; border-radius: 10px; padding: 8px 12px;
+    font-size: 16px; width: 120px; outline: none;
+  }
+  input:focus { border-color: #6c5ce7; }
+  select {
+    border: 2px solid #dfe6e9; border-radius: 10px; padding: 8px 10px;
+    font-size: 16px; background: #fff; outline: none;
+  }
+  input[type=range] { accent-color: #6c5ce7; width: 180px; vertical-align: middle; }
+  .controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 12px 0; font-size: 16px; }
+  /* 场景展示 */
+  .scene {
+    border-radius: 16px; text-align: center; padding: 26px 10px;
+    font-size: 64px; transition: background .4s; min-height: 120px;
+  }
+  .scene .say { font-size: 18px; margin-top: 10px; color: #555; }
+  .verdict { font-size: 17px; font-weight: bold; margin: 10px 0 4px; }
+  /* 兔子草地 */
+  .field { position: relative; height: 110px; margin: 16px 0 6px; }
+  .cells { display: flex; gap: 8px; }
+  .cell {
+    width: 64px; height: 64px; background: #d5f5d0; border-radius: 12px;
+    font-size: 36px; display: flex; align-items: center; justify-content: center;
+  }
+  .cell .pop { animation: pop .4s ease; display: inline-block; }
+  @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.4); } 100% { transform: scale(1); } }
+  .bunny {
+    position: absolute; top: 72px; left: 0; font-size: 40px;
+    transition: left .45s ease; z-index: 2;
+  }
+  .counter-badge {
+    display: inline-block; background: #ffeaa7; border-radius: 10px;
+    padding: 4px 14px; font-size: 16px; font-weight: bold; color: #d63031;
+  }
+  /* 电量条 */
+  .battery {
+    width: 100%; height: 44px; background: #eee; border-radius: 999px;
+    overflow: hidden; margin: 14px 0 6px; border: 3px solid #b2bec3;
+  }
+  .battery .fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #55efc4, #00b894);
+    transition: width .4s ease; display: flex; align-items: center; justify-content: flex-end;
+    font-weight: bold; color: #00695c; padding-right: 12px; font-size: 15px;
+  }
+  .summary {
+    background: #f8f9ff; border-left: 5px solid #6c5ce7; border-radius: 8px;
+    padding: 10px 16px; margin-top: 18px; font-size: 15px; color: #555;
+  }
+  .finale { text-align: center; font-size: 18px; }
+  .finale .big { font-size: 46px; }
+  /* 新增关卡 */
+  .btn.gray { background: linear-gradient(135deg, #636e72, #b2bec3); box-shadow: 0 4px 12px rgba(99,110,114,.35); }
+  .bigeq { font-size: 42px; font-weight: bold; color: #2d3436; }
+  .apple { font-size: 26px; margin: 1px; }
+  .apple.dim { opacity: .25; filter: grayscale(1); }
+  .apple.hot { background: #ffe08a; border-radius: 8px; }
+  .trail { font-size: 16px; margin: 10px 0 4px; font-weight: bold; color: #555; }
+  .snacks { display: flex; gap: 14px; flex-wrap: wrap; padding-bottom: 26px; margin: 12px 0 4px; }
+  .snackbox {
+    position: relative; width: 64px; height: 64px; background: #fff8e7;
+    border: 2px solid #ffe0a3; border-radius: 12px; font-size: 34px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .2s, background .2s;
+  }
+  .snackbox .idx {
+    position: absolute; bottom: -22px; left: 0; right: 0; text-align: center;
+    font-size: 13px; color: #b8860b; font-family: Menlo, monospace;
+  }
+  .snackbox.hl { background: #ffe9a8; transform: scale(1.18); }
+  .repl { color: #8be9fd; }
+  .err { color: #ff6b6b; }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  🏠 <a href="../index.html">入门首页</a> ·
+  🛠️ <a href="setup_guide.html">环境搭建</a> ·
+  🖼️ <a href="previews/gallery.html">案例画廊</a> ·
+  🐍 <b>语法魔法学院</b> ·
+  🐢 <a href="turtle_intro.html">海龟画图乐园 →</a>
+</nav>
+
+<div class="hero">
+  <h1>🐍 Python 语法魔法学院</h1>
+  <p>不用背、不用记，动手玩一玩，语法就懂了！</p>
+</div>
+
+<!-- ============ 关卡 1：变量 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 1</span>📦 变量 —— 会贴标签的魔法盒子</h2>
+  <p class="idea">变量就像一个贴了名字的盒子，里面可以装东西。盒子里的东西随时能换，但名字不变。<br>
+  <b>试一试：</b>在下面输入你的名字和年龄，看看代码和结果马上跟着变！</p>
+
+  <div class="controls">
+    名字 <input type="text" id="v-name" value="小明" maxlength="8">
+    年龄 <input type="number" id="v-age" value="8" min="1" max="99" style="width:80px">
+    <button class="btn orange" id="v-birthday">🎂 过生日（age + 1）</button>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <div class="code" id="v-code">
+        <div class="line">name = <span class="str">"<span id="v-cname">小明</span>"</span>   <span class="cm"># 把名字装进盒子 name</span></div>
+        <div class="line">age = <span class="num" id="v-cage">8</span>              <span class="cm"># 把年龄装进盒子 age</span></div>
+        <div class="line"><span class="fn">print</span>(<span class="str">f"你好，{name}！你今年{age}岁啦！"</span>)</div>
+        <div class="line" id="v-bline" style="display:none">age = age + <span class="num">1</span>          <span class="cm"># 盒子里的东西换了一个新的！</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="console" id="v-console"><span class="tip"># 这里是输出结果</span>\n</div>
+    </div>
+  </div>
+  <div class="summary">💡 <b>记住了吗：</b><span class="var">name</span> 和 <span class="var">age</span> 就是两个盒子，<b>=</b> 的意思是"把右边的东西装进左边的盒子"。</div>
+</section>
+
+<!-- ============ 关卡 2：运算符 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 2</span>🔢 运算符 —— 计算小达人</h2>
+  <p class="idea">加 <b>+</b>、减 <b>-</b>、乘 <b>*</b>、除 <b>/</b> 你都认识，还有两个新朋友：
+  <b>//</b>（整除，只要商）和 <b>%</b>（取余数）！<br>
+  <b>试一试：</b>换一换数字和运算符，特别试试 <b>//</b> 和 <b>%</b>，下面会用苹果 🍎 演示给你看：</p>
+
+  <div class="controls">
+    🍎 a = <input type="number" id="o-a" value="7" min="0" max="99" style="width:80px">
+    <select id="o-op">
+      <option value="+">＋ 加</option>
+      <option value="-">－ 减</option>
+      <option value="*">× 乘</option>
+      <option value="/">÷ 除（得小数）</option>
+      <option value="//" selected>// 整除（只要商）</option>
+      <option value="%">% 取余数</option>
+    </select>
+    b = <input type="number" id="o-b" value="3" min="0" max="99" style="width:80px">
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <div class="code">
+        <div class="line">a = <span class="num" id="o-ca">7</span></div>
+        <div class="line">b = <span class="num" id="o-cb">3</span></div>
+        <div class="line"><span class="fn">print</span>(a <span id="o-cop">//</span> b)   <span class="cm"># 输出：<span id="o-cres">2</span></span></div>
+      </div>
+      <div class="verdict" id="o-verdict"></div>
+    </div>
+    <div class="col">
+      <div class="scene" id="o-scene" style="font-size:26px"></div>
+    </div>
+  </div>
+  <div class="summary">💡 <b>记住了吗：</b><b>%</b> 得到的是"分完后剩下的"。彩虹螺旋案例里的 <span class="var">colors[i % 7]</span> 就是用余数让 7 种颜色无限循环！还有，<b>除数不能是 0</b>，试试看会发生什么？</div>
+</section>
+
+<!-- ============ 关卡 3：if/else ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 3</span>🔀 if / else —— 程序会做选择题</h2>
+  <p class="idea"><b>if</b> 是"如果"，<b>else</b> 是"否则"。程序会先检查条件：<b>条件成立</b>走 if 这条路，<b>不成立</b>走 else 这条路。<br>
+  <b>试一试 A：</b>点一点开关，让"下雨了"在 True 和 False 之间切换：</p>
+
+  <div class="controls">
+    <button class="btn" id="r-toggle" style="font-size:18px">☀️ 现在是晴天（点我让它下雨）</button>
+  </div>
+  <div class="row">
+    <div class="col">
+      <div class="code" id="r-code">
+        <div class="line">下雨了 = <span class="kw" id="r-val">False</span></div>
+        <div class="line">&nbsp;</div>
+        <div class="line" id="r-l1"><span class="kw">if</span> 下雨了:</div>
+        <div class="line" id="r-l2">    <span class="fn">print</span>(<span class="str">"带上雨伞 ☂"</span>)</div>
+        <div class="line" id="r-l3"><span class="kw">else</span>:</div>
+        <div class="line" id="r-l4">    <span class="fn">print</span>(<span class="str">"戴上墨镜 😎"</span>)</div>
+      </div>
+      <div class="verdict" id="r-verdict"></div>
+    </div>
+    <div class="col">
+      <div class="scene" id="r-scene">😎🕶️<div class="say">阳光真好，墨镜登场！</div></div>
+    </div>
+  </div>
+
+  <p class="idea" style="margin-top:26px"><b>试一试 B：</b>拖动温度滑块，还可以<b>自己动手改条件</b>（运算符和数字都能换！）：</p>
+  <div class="controls">
+    🌡️ 温度 <input type="range" id="t-temp" min="-10" max="40" value="17">
+    <span class="counter-badge" id="t-tval">17 ℃</span>
+    条件：温度
+    <select id="t-op">
+      <option value=">">&gt;（大于）</option>
+      <option value=">=">&ge;（大于等于）</option>
+      <option value="<">&lt;（小于）</option>
+      <option value="<=">&le;（小于等于）</option>
+      <option value="==">==（等于）</option>
+    </select>
+    <input type="number" id="t-th" value="20" min="-10" max="40" style="width:80px">
+  </div>
+  <div class="row">
+    <div class="col">
+      <div class="code" id="t-code">
+        <div class="line">温度 = <span class="num" id="t-ctemp">17</span></div>
+        <div class="line">&nbsp;</div>
+        <div class="line" id="t-l1"><span class="kw">if</span> 温度 <span id="t-cop">&gt;</span> <span class="num" id="t-cth">20</span>:</div>
+        <div class="line" id="t-l2">    <span class="fn">print</span>(<span class="str">"好热啊！吃根冰棍 🍦"</span>)</div>
+        <div class="line" id="t-l3"><span class="kw">else</span>:</div>
+        <div class="line" id="t-l4">    <span class="fn">print</span>(<span class="str">"真凉快！去公园玩 🛝"</span>)</div>
+      </div>
+      <div class="verdict" id="t-verdict"></div>
+    </div>
+    <div class="col">
+      <div class="scene" id="t-scene">😎🛝<div class="say">天气舒服，公园见！</div></div>
+    </div>
+  </div>
+  <div class="summary">💡 <b>记住了吗：</b>if 后面跟一个<b>条件</b>。条件成立（True）就走 if，不成立（False）就走 else。条件由你来定！</div>
+</section>
+
+<!-- ============ 关卡 4：if/elif/else ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 4</span>🚦 if / elif / else —— 不止两条路</h2>
+  <p class="idea">路口不只有"左和右"！<b>elif</b> 是"否则如果"，可以排好多个条件。
+  计算机会<b>从上往下挨个检查</b>，找到第一个成立的就执行，后面的统统不看！<br>
+  <b>试一试：</b>拖动分数滑块，看程序走哪条路：</p>
+
+  <div class="controls">
+    💯 分数 <input type="range" id="e-score" min="0" max="100" value="85">
+    <span class="counter-badge" id="e-sval">85 分</span>
+  </div>
+  <div class="row">
+    <div class="col">
+      <div class="code">
+        <div class="line">分数 = <span class="num" id="e-cs">85</span></div>
+        <div class="line" id="e-l1"><span class="kw">if</span> 分数 &gt;= <span class="num">90</span>:</div>
+        <div class="line" id="e-l2">    <span class="fn">print</span>(<span class="str">"A！学霸驾到 🏆"</span>)</div>
+        <div class="line" id="e-l3"><span class="kw">elif</span> 分数 &gt;= <span class="num">80</span>:</div>
+        <div class="line" id="e-l4">    <span class="fn">print</span>(<span class="str">"B！很棒 👍"</span>)</div>
+        <div class="line" id="e-l5"><span class="kw">elif</span> 分数 &gt;= <span class="num">60</span>:</div>
+        <div class="line" id="e-l6">    <span class="fn">print</span>(<span class="str">"C！及格啦，继续加油 💪"</span>)</div>
+        <div class="line" id="e-l7"><span class="kw">else</span>:</div>
+        <div class="line" id="e-l8">    <span class="fn">print</span>(<span class="str">"别灰心，下次一定行！🌈"</span>)</div>
+      </div>
+      <div class="trail" id="e-trail"></div>
+    </div>
+    <div class="col">
+      <div class="scene" id="e-scene"></div>
+    </div>
+  </div>
+  <div class="summary">💡 <b>记住了吗：</b>elif 想写几个就写几个。但只要有一个条件成立，后面的条件就<b>全部跳过</b>——所以条件要按"从严格到宽松"排队哦！</div>
+</section>
+
+<!-- ============ 关卡 5：for 循环 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 5</span>🐰 for 循环 —— 不知疲倦的小帮手</h2>
+  <p class="idea">同一件事要做很多遍？交给 <b>for 循环</b>！<span class="var">range(5)</span> 的意思是"数 5 次"（i 会从 0 数到 4）。<br>
+  <b>试一试：</b>选好几朵蘑菇，按"开始采摘"，看小兔子一格一格跳过去：</p>
+
+  <div class="controls">
+    🍄 蘑菇数量
+    <select id="f-n">
+      <option>1</option><option>2</option><option>3</option><option>4</option>
+      <option selected>5</option><option>6</option><option>7</option><option>8</option>
+    </select>
+    <button class="btn green" id="f-run">▶ 开始采摘</button>
+    <span class="counter-badge" id="f-badge" style="visibility:hidden">i = 0</span>
+  </div>
+
+  <div class="field">
+    <div class="cells" id="f-cells"></div>
+    <div class="bunny" id="f-bunny">🐰</div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <div class="code" id="f-code">
+        <div class="line" id="f-l1"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num" id="f-cn">5</span>):</div>
+        <div class="line" id="f-l2">    <span class="fn">print</span>(<span class="str">f"采到第{i + 1}朵蘑菇 🍄"</span>)</div>
+        <div class="line" id="f-l3"><span class="fn">print</span>(<span class="str">"采完啦，回家咯！"</span>)</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="console" id="f-console"><span class="tip"># 这里是输出结果</span></div>
+    </div>
+  </div>
+  <div class="summary">💡 <b>记住了吗：</b>没有循环，采 8 朵蘑菇要写 8 遍 print；有了 <span class="kw">for</span>，写一遍就够！缩进的（往右空的）那行就是循环里重复做的事。</div>
+</section>
+
+<!-- ============ 关卡 4：while 循环 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 6</span>🔋 while 循环 —— 一直做，直到满足条件</h2>
+  <p class="idea"><b>while</b> 是"只要"：只要条件还成立，就一遍一遍地做；条件不成立了，就停下来。<br>
+  <b>猜一猜再玩：</b>小怪兽的电池要充到 100。先选每次充多少，<b>猜猜要充几次</b>，再按"开始充电"验证！</p>
+
+  <div class="controls">
+    ⚡ 每次充电
+    <select id="w-step">
+      <option value="10">+10</option>
+      <option value="20" selected>+20</option>
+      <option value="25">+25</option>
+      <option value="34">+34</option>
+    </select>
+    🤔 我猜要充 <input type="number" id="w-guess" min="1" max="20" value="5" style="width:70px"> 次
+    <button class="btn green" id="w-run">▶ 开始充电</button>
+  </div>
+
+  <div class="battery"><div class="fill" id="w-fill">0</div></div>
+
+  <div class="row">
+    <div class="col">
+      <div class="code" id="w-code">
+        <div class="line">电量 = <span class="num">0</span></div>
+        <div class="line" id="w-l1"><span class="kw">while</span> 电量 &lt; <span class="num">100</span>:</div>
+        <div class="line" id="w-l2">    电量 = 电量 + <span class="num" id="w-cstep">20</span></div>
+        <div class="line" id="w-l3">    <span class="fn">print</span>(<span class="str">f"充电中…… 电量 = {电量}"</span>)</div>
+        <div class="line" id="w-l4"><span class="fn">print</span>(<span class="str">"充满啦！🔋"</span>)</div>
+      </div>
+      <div class="verdict" id="w-verdict"></div>
+    </div>
+    <div class="col">
+      <div class="console" id="w-console"><span class="tip"># 这里是输出结果</span></div>
+    </div>
+  </div>
+  <div class="summary">💡 <b>记住了吗：</b><span class="kw">while</span> 会在每一遍之前先检查条件。试试每次 +34：68 还没到 100，所以还要再充一次，最后变成 102 才停！</div>
+</section>
+
+<!-- ============ 关卡 7：列表 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 7</span>🧺 列表 list —— 一排魔法盒子</h2>
+  <p class="idea">一个盒子不够用？列表就是<b>一排贴了编号的盒子</b>！注意啦：Python 的编号从 <b>0</b> 开始，
+  所以"第 0 号"就是第一个盒子。<br>
+  <b>试一试：</b>加零食、吃零食、数零食、按编号拿零食，还可以让 for 循环挨个尝一遍：</p>
+
+  <div class="snacks" id="l-boxes"></div>
+
+  <div class="controls">
+    <select id="l-sel">
+      <option>🍦</option><option>🍭</option><option>🍓</option><option>🍇</option><option>🧁</option><option>🍫</option>
+    </select>
+    <button class="btn green" id="l-add">➕ 放进篮子 append</button>
+    <button class="btn orange" id="l-pop">🍽️ 吃掉最后一个 pop</button>
+    <button class="btn" id="l-len">🔢 数一数 len</button>
+  </div>
+  <div class="controls">
+    我要第 <input type="number" id="l-idx" value="0" min="0" max="9" style="width:70px"> 号盒子
+    <button class="btn" id="l-get">🤏 拿出来</button>
+    <button class="btn" id="l-taste">😋 挨个尝一遍 for</button>
+  </div>
+  <div class="verdict" id="l-msg"></div>
+
+  <div class="row">
+    <div class="col">
+      <div class="code">
+        <div class="line">零食 = <span id="l-cur" class="str">["🍎", "🍬", "🍪", "🍩"]</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="console" id="l-console"><span class="tip"># Python 控制台（>>> 是我们输入的命令）</span></div>
+    </div>
+  </div>
+  <div class="summary">💡 <b>记住了吗：</b>append 加一个、pop 拿掉最后一个、len 数个数、零食[编号] 取某一个。星空案例里的 <span class="var">colors</span> 列表就是这样用的！</div>
+</section>
+
+<!-- ============ 关卡 8：函数 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 8</span>🪄 函数 def —— 打包好的魔法</h2>
+  <p class="idea">把一串咒语<b>打包</b>起来、起个名字，就变成函数！<b>定义一次，想用几次就用几次</b>。
+  括号里的"名字"叫<b>参数</b>，就像魔法的小口袋，每次可以装不一样的东西。<br>
+  <b>试一试：</b>输入名字施魔法，再点快捷按钮——同一个魔法能对不同的人用！</p>
+
+  <div class="controls">
+    名字 <input type="text" id="fn-name" value="小明" maxlength="6">
+    <button class="btn green" id="fn-cast">🔮 施魔法 打招呼()</button>
+    快捷施法：
+    <button class="btn" data-name="小红">🌸 小红</button>
+    <button class="btn" data-name="小刚">⚽ 小刚</button>
+    <button class="btn" data-name="老师">🧑‍🏫 老师</button>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <div class="code">
+        <div class="line" id="fn-l1"><span class="kw">def</span> <span class="fn">打招呼</span>(名字):   <span class="cm"># 定义魔法（名字是参数）</span></div>
+        <div class="line" id="fn-l2">    <span class="fn">print</span>(<span class="str">f"你好，{名字}！"</span>)</div>
+        <div class="line" id="fn-l3">    <span class="fn">print</span>(<span class="str">"今天也要加油鸭！💪"</span>)</div>
+        <div class="line">&nbsp;</div>
+        <div class="line" id="fn-l4"><span class="fn">打招呼</span>(<span class="str">"<span id="fn-cname">小明</span>"</span>)   <span class="cm"># 使用魔法（这叫"调用"）</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="console" id="fn-console"><span class="tip"># Python 控制台</span></div>
+    </div>
+  </div>
+  <div class="summary">💡 <b>记住了吗：</b>def 是 define（定义）的缩写。星空案例的 <span class="var">draw_star</span>、小屋案例的 <span class="var">draw_rect</span>，都是这样打包出来的魔法！</div>
+</section>
+
+<!-- ============ 关卡 9：猜数字 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 9</span>🎲 猜数字大挑战 —— 综合大考验！</h2>
+  <p class="idea">这个游戏把你学的本领<b>全用上了</b>：random 随机数、input 输入、while 循环、if/elif/else，
+  还有跳出循环的 <b>break</b>！计算机想好了一个 <b>1~10</b> 的数字，你能几次猜中？</p>
+
+  <div class="controls">
+    你的猜测 <input type="number" id="gs-input" min="1" max="10" value="5" style="width:80px">
+    <button class="btn green" id="gs-btn">🎯 就猜它！</button>
+    <button class="btn gray" id="gs-again">🔄 再来一局</button>
+    <span class="counter-badge" id="gs-tries">已猜 0 次</span>
+  </div>
+  <div class="verdict" id="gs-msg">🤫 我已经想好了一个 1~10 的数字，开始猜吧！</div>
+
+  <div class="row">
+    <div class="col">
+      <div class="code">
+        <div class="line"><span class="kw">import</span> random</div>
+        <div class="line">秘密 = random.<span class="fn">randint</span>(<span class="num">1</span>, <span class="num">10</span>)   <span class="cm"># 心里想的数字</span></div>
+        <div class="line">次数 = <span class="num">0</span></div>
+        <div class="line">&nbsp;</div>
+        <div class="line"><span class="kw">while</span> <span class="kw">True</span>:                 <span class="cm"># 一直循环</span></div>
+        <div class="line">    猜 = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"猜一个数字："</span>))</div>
+        <div class="line">    次数 = 次数 + <span class="num">1</span></div>
+        <div class="line" id="gs-l1">    <span class="kw">if</span> 猜 &gt; 秘密:</div>
+        <div class="line" id="gs-l2">        <span class="fn">print</span>(<span class="str">"大了！再小一点 👇"</span>)</div>
+        <div class="line" id="gs-l3">    <span class="kw">elif</span> 猜 &lt; 秘密:</div>
+        <div class="line" id="gs-l4">        <span class="fn">print</span>(<span class="str">"小了！再大一点 👆"</span>)</div>
+        <div class="line" id="gs-l5">    <span class="kw">else</span>:</div>
+        <div class="line" id="gs-l6">        <span class="fn">print</span>(<span class="str">"猜对啦！🎉"</span>)</div>
+        <div class="line" id="gs-l7">        <span class="kw">break</span>               <span class="cm"># 跳出循环</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="console" id="gs-console"><span class="tip"># 程序输出</span></div>
+    </div>
+  </div>
+  <div class="summary">💡 <b>小秘籍：</b>每次都猜中间数（比如先猜 5，大了就猜 3），最多 4 次一定能猜中！这叫"二分法"，是很厉害的算法思想哦。</div>
+</section>
+
+<!-- ============ 毕业 ============ -->
+<section class="card finale">
+  <div class="big">🏅🎉</div>
+  <p><b>恭喜你通关！</b>你已经掌握了 Python 的核心语法：<b>变量、运算符、if/elif/else、for、while、列表、函数</b>！</p>
+  <p>下一站：用小海龟把这些本领画出来！</p>
+  <a href="turtle_intro.html"><button class="btn" style="font-size:18px">🐢 出发！去海龟画图乐园 →</button></a>
+</section>
+
+<script>
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function beep(freq, dur) {
+  try {
+    var ac = beep._ac || (beep._ac = new (window.AudioContext || window.webkitAudioContext)());
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.frequency.value = freq; g.gain.value = 0.08;
+    o.start(); o.stop(ac.currentTime + (dur || 0.12));
+  } catch (e) {}
+}
+
+/* ================= 关卡 1：变量 ================= */
+var age = 8;
+function renderVar() {
+  var name = $("v-name").value.trim() || "小明";
+  $("v-cname").textContent = name;
+  $("v-cage").textContent = age;
+  $("v-console").innerHTML =
+    '<span class="tip"># 这里是输出结果</span>\n' +
+    '<div>你好，' + esc(name) + '！你今年' + age + '岁啦！</div>';
+}
+$("v-name").addEventListener("input", function () { age = parseInt($("v-age").value) || 0; renderVar(); });
+$("v-age").addEventListener("input", function () { age = parseInt($("v-age").value) || 0; renderVar(); });
+$("v-birthday").addEventListener("click", async function () {
+  age += 1;
+  $("v-age").value = age;
+  $("v-bline").style.display = "block";
+  $("v-bline").classList.add("hl");
+  beep(660, .1); setTimeout(function(){ beep(880, .15); }, 120);
+  await sleep(900);
+  $("v-bline").classList.remove("hl");
+  renderVar();
+  var c = $("v-console");
+  c.innerHTML += '<div>🎂 吹蜡烛啦！age 变成了 ' + age + '</div>' +
+                 '<div>你好，' + esc($("v-name").value.trim() || "小明") + '！你今年' + age + '岁啦！</div>';
+  c.scrollTop = c.scrollHeight;
+});
+renderVar();
+
+/* ================= 关卡 2A：if/else 开关 ================= */
+var rain = false;
+function renderRain() {
+  $("r-val").textContent = rain ? "True" : "False";
+  $("r-toggle").textContent = rain ? "🌧️ 下雨啦（点我让它天晴）" : "☀️ 现在是晴天（点我让它下雨）";
+  var lines = ["r-l1", "r-l2", "r-l3", "r-l4"];
+  lines.forEach(function (id) { $(id).classList.remove("hl", "dim"); });
+  if (rain) { $("r-l1").classList.add("hl"); $("r-l2").classList.add("hl"); $("r-l4").classList.add("dim"); }
+  else { $("r-l3").classList.add("hl"); $("r-l4").classList.add("hl"); $("r-l2").classList.add("dim"); }
+  $("r-verdict").innerHTML = rain
+    ? '条件「下雨了」是 <span style="color:#00b894">True ✅</span>，所以走 if 这条路！'
+    : '条件「下雨了」是 <span style="color:#d63031">False ❌</span>，所以走 else 这条路！';
+  var sc = $("r-scene");
+  if (rain) {
+    sc.style.background = "#dfeff7";
+    sc.innerHTML = '☔🌧️<div class="say">带上雨伞 ☂</div>';
+  } else {
+    sc.style.background = "#fff6d8";
+    sc.innerHTML = '😎🕶️<div class="say">戴上墨镜 😎</div>';
+  }
+}
+$("r-toggle").addEventListener("click", function () { rain = !rain; beep(rain ? 440 : 550, .1); renderRain(); });
+renderRain();
+
+/* ================= 关卡 2B：if/else 温度 ================= */
+function renderTemp() {
+  var temp = parseInt($("t-temp").value);
+  var op = $("t-op").value;
+  var th = parseInt($("t-th").value) || 0;
+  $("t-tval").textContent = temp + " ℃";
+  $("t-ctemp").textContent = temp;
+  $("t-cop").textContent = op;
+  $("t-cth").textContent = th;
+  var cond = { ">": temp > th, ">=": temp >= th, "<": temp < th, "<=": temp <= th, "==": temp === th }[op];
+  ["t-l1", "t-l2", "t-l3", "t-l4"].forEach(function (id) { $(id).classList.remove("hl", "dim"); });
+  if (cond) { $("t-l1").classList.add("hl"); $("t-l2").classList.add("hl"); $("t-l4").classList.add("dim"); }
+  else { $("t-l3").classList.add("hl"); $("t-l4").classList.add("hl"); $("t-l2").classList.add("dim"); }
+  $("t-verdict").innerHTML = '算一算：' + temp + ' ' + op + ' ' + th + ' 是 <span style="color:' +
+    (cond ? '#00b894">True ✅，走 if' : '#d63031">False ❌，走 else') + '！</span>';
+  var sc = $("t-scene");
+  if (cond) {
+    sc.style.background = "#ffe3d8";
+    sc.innerHTML = '🥵🍦<div class="say">好热啊！吃根冰棍 🍦</div>';
+  } else {
+    sc.style.background = "#e0f7e9";
+    sc.innerHTML = '😎🛝<div class="say">真凉快！去公园玩 🛝</div>';
+  }
+}
+$("t-temp").addEventListener("input", renderTemp);
+$("t-op").addEventListener("change", renderTemp);
+$("t-th").addEventListener("input", renderTemp);
+renderTemp();
+
+/* ================= 关卡 3：for 循环 ================= */
+function buildField() {
+  var cells = $("f-cells");
+  cells.innerHTML = "";
+  for (var i = 0; i < 8; i++) {
+    var d = document.createElement("div");
+    d.className = "cell";
+    d.id = "f-cell-" + i;
+    d.textContent = "🌱";
+    cells.appendChild(d);
+  }
+  $("f-bunny").style.left = "0px";
+}
+$("f-n").addEventListener("change", function () { $("f-cn").textContent = $("f-n").value; buildField(); });
+$("f-run").addEventListener("click", async function () {
+  var n = parseInt($("f-n").value);
+  var btn = $("f-run");
+  btn.disabled = true;
+  buildField();
+  $("f-console").innerHTML = '<span class="tip"># 这里是输出结果</span>';
+  ["f-l1", "f-l2", "f-l3"].forEach(function (id) { $(id).classList.remove("hl"); });
+  await sleep(400);
+  for (var i = 0; i < n; i++) {
+    $("f-l1").classList.add("hl"); $("f-l2").classList.remove("hl");
+    $("f-badge").style.visibility = "visible";
+    $("f-badge").textContent = "i = " + i;
+    await sleep(350);
+    $("f-l1").classList.remove("hl"); $("f-l2").classList.add("hl");
+    $("f-bunny").style.left = (i * 72) + "px";
+    beep(500 + i * 60, .08);
+    await sleep(300);
+    var cell = $("f-cell-" + i);
+    cell.innerHTML = '<span class="pop">🍄</span>';
+    var c = $("f-console");
+    c.innerHTML += '<div>采到第' + (i + 1) + '朵蘑菇 🍄</div>';
+    c.scrollTop = c.scrollHeight;
+    await sleep(300);
+  }
+  $("f-l2").classList.remove("hl"); $("f-l3").classList.add("hl");
+  $("f-console").innerHTML += '<div>采完啦，回家咯！</div>';
+  $("f-console").scrollTop = $("f-console").scrollHeight;
+  beep(880, .2);
+  await sleep(800);
+  $("f-l3").classList.remove("hl");
+  $("f-badge").style.visibility = "hidden";
+  btn.disabled = false;
+});
+buildField();
+
+/* ================= 关卡 4：while 循环 ================= */
+$("w-step").addEventListener("change", function () { $("w-cstep").textContent = $("w-step").value; });
+$("w-run").addEventListener("click", async function () {
+  var step = parseInt($("w-step").value);
+  var guess = parseInt($("w-guess").value);
+  var btn = $("w-run");
+  btn.disabled = true;
+  var energy = 0, times = 0;
+  $("w-fill").style.width = "0%";
+  $("w-fill").textContent = "0";
+  $("w-verdict").textContent = "";
+  $("w-console").innerHTML = '<span class="tip"># 这里是输出结果</span>';
+  ["w-l1", "w-l2", "w-l3", "w-l4"].forEach(function (id) { $(id).classList.remove("hl"); });
+  await sleep(500);
+  while (energy < 100) {
+    $("w-l1").classList.add("hl");
+    await sleep(300);
+    $("w-l1").classList.remove("hl");
+    $("w-l2").classList.add("hl"); $("w-l3").classList.add("hl");
+    energy += step;
+    times += 1;
+    var show = Math.min(energy, 100);
+    $("w-fill").style.width = show + "%";
+    $("w-fill").textContent = energy;
+    $("w-console").innerHTML += '<div>充电中…… 电量 = ' + energy + '</div>';
+    $("w-console").scrollTop = $("w-console").scrollHeight;
+    beep(400 + show * 4, .08);
+    await sleep(550);
+    $("w-l2").classList.remove("hl"); $("w-l3").classList.remove("hl");
+  }
+  $("w-l4").classList.add("hl");
+  $("w-console").innerHTML += '<div>充满啦！🔋</div>';
+  $("w-console").scrollTop = $("w-console").scrollHeight;
+  var v = $("w-verdict");
+  if (guess === times) {
+    v.innerHTML = '🎉 太棒了！你猜对了，正好充了 <b>' + times + '</b> 次！';
+    beep(660, .1); setTimeout(function(){ beep(880, .1); }, 120); setTimeout(function(){ beep(1100, .2); }, 240);
+  } else {
+    v.innerHTML = '🤔 实际充了 <b>' + times + '</b> 次，你猜的是 ' + guess + ' 次。想一想为什么？再试一次！';
+    beep(300, .15);
+  }
+  await sleep(900);
+  $("w-l4").classList.remove("hl");
+  btn.disabled = false;
+});
+
+/* ================= 关卡 2：运算符 ================= */
+function calc() {
+  var a = parseInt($("o-a").value), b = parseInt($("o-b").value), op = $("o-op").value;
+  if (isNaN(a) || isNaN(b)) return;
+  $("o-ca").textContent = a;
+  $("o-cb").textContent = b;
+  $("o-cop").textContent = op;
+  var scene = $("o-scene"), res;
+  if ((op === "/" || op === "//" || op === "%") && b === 0) {
+    $("o-cres").textContent = "报错啦！";
+    $("o-verdict").innerHTML = "❌ <b>除数不能是 0</b>，这是数学和 Python 共同的规则！";
+    scene.style.background = "#ffe3e3";
+    scene.innerHTML = '<div style="font-size:56px">😵</div><div class="say">不能除以 0！计算机会报 ZeroDivisionError</div>';
+    return;
+  }
+  if (op === "+") res = a + b;
+  else if (op === "-") res = a - b;
+  else if (op === "*") res = a * b;
+  else if (op === "/") res = Math.round((a / b) * 100) / 100;
+  else if (op === "//") res = Math.floor(a / b);
+  else res = a % b;
+  $("o-cres").textContent = res;
+  if ((op === "//" || op === "%") && a <= 24 && b >= 1) {
+    var full = Math.floor(a / b), rest = a % b, html = "";
+    for (var i = 0; i < a; i++) {
+      var cls = "apple";
+      if (op === "//" && i >= full * b) cls += " dim";
+      if (op === "%") cls += (rest > 0 && i >= a - rest) ? " hot" : " dim";
+      html += '<span class="' + cls + '">🍎</span>';
+      if ((i + 1) % b === 0 && i < a - 1) html += '<span style="color:#ddd;margin:0 3px">|</span>';
+    }
+    var cap = op === "//"
+      ? a + " 个苹果，每 " + b + " 个分一组 → 能分 <b>" + res + "</b> 组" + (rest ? "（还多 " + rest + " 个）" : "")
+      : (rest ? a + " 个苹果分完 " + full + " 组后，<b>还剩 " + res + " 个</b>（发亮的）！" : "正好分完，<b>一个不剩</b>！");
+    scene.style.background = "#fffbe6";
+    scene.innerHTML = '<div style="line-height:1.7">' + html + '</div><div class="say">' + cap + "</div>";
+    $("o-verdict").textContent = "";
+  } else {
+    scene.style.background = "#eef7ff";
+    scene.innerHTML = '<div class="bigeq">' + a + " " + op + " " + b + " = " + res + "</div>";
+    $("o-verdict").innerHTML = op === "/" ? "💡 除法 <b>/</b> 会得到小数哦" : "";
+  }
+}
+$("o-a").addEventListener("input", calc);
+$("o-b").addEventListener("input", calc);
+$("o-op").addEventListener("change", calc);
+calc();
+
+/* ================= 关卡 4：if/elif/else ================= */
+function renderGrade() {
+  var s = parseInt($("e-score").value);
+  $("e-sval").textContent = s + " 分";
+  $("e-cs").textContent = s;
+  var ids = ["e-l1", "e-l2", "e-l3", "e-l4", "e-l5", "e-l6", "e-l7", "e-l8"];
+  ids.forEach(function (id) { $(id).classList.remove("hl", "dim"); });
+  var conds = [90, 80, 60];
+  var branch = [["e-l1", "e-l2"], ["e-l3", "e-l4"], ["e-l5", "e-l6"]];
+  var bodies = ["e-l2", "e-l4", "e-l6", "e-l8"];
+  var emojis = ["🏆", "👍", "💪", "🌈"];
+  var says = ["A！学霸驾到 🏆", "B！很棒 👍", "C！及格啦，继续加油 💪", "别灰心，下次一定行！🌈"];
+  var bgs = ["#fff3d6", "#e7f9ee", "#e8f1ff", "#fde8ff"];
+  var steps = [], hit = -1;
+  for (var i = 0; i < 3; i++) {
+    if (s >= conds[i]) { hit = i; steps.push("≥" + conds[i] + " ✅"); break; }
+    steps.push("≥" + conds[i] + " ❌");
+  }
+  var show;
+  if (hit >= 0) {
+    branch[hit].forEach(function (id) { $(id).classList.add("hl"); });
+    bodies.forEach(function (id, j) { if (id !== branch[hit][1]) $(id).classList.add("dim"); });
+    $("e-trail").textContent = "🔍 检查条件：" + steps.join(" → ") + "，后面的条件不看啦！";
+    show = hit;
+  } else {
+    $("e-l7").classList.add("hl"); $("e-l8").classList.add("hl");
+    ["e-l2", "e-l4", "e-l6"].forEach(function (id) { $(id).classList.add("dim"); });
+    $("e-trail").textContent = "🔍 检查条件：" + steps.join(" → ") + " → 都不成立，走 else！";
+    show = 3;
+  }
+  var sc = $("e-scene");
+  sc.style.background = bgs[show];
+  sc.innerHTML = emojis[show] + '<div class="say">' + says[show] + "</div>";
+}
+$("e-score").addEventListener("input", renderGrade);
+renderGrade();
+
+/* ================= 关卡 7：列表 ================= */
+var snacks = ["🍎", "🍬", "🍪", "🍩"];
+var lBusy = false;
+function renderSnacks(hl) {
+  var box = $("l-boxes");
+  box.innerHTML = "";
+  snacks.forEach(function (s, i) {
+    var d = document.createElement("div");
+    d.className = "snackbox" + (i === hl ? " hl" : "");
+    d.innerHTML = "<span>" + s + '</span><span class="idx">' + i + "</span>";
+    box.appendChild(d);
+  });
+  if (!snacks.length) {
+    box.innerHTML = '<div style="color:#999;padding:20px">篮子空啦！快加点零食吧 🧺</div>';
+  }
+  $("l-cur").textContent = '["' + snacks.join('", "') + '"]';
+}
+function llog(html) {
+  var c = $("l-console");
+  c.innerHTML += html;
+  c.scrollTop = c.scrollHeight;
+}
+$("l-add").addEventListener("click", function () {
+  var s = $("l-sel").value;
+  snacks.push(s);
+  llog('<div class="repl">>>> 零食.append("' + s + '")</div>');
+  $("l-msg").textContent = "";
+  renderSnacks(snacks.length - 1);
+  beep(620, .08);
+  setTimeout(function () { renderSnacks(-1); }, 700);
+});
+$("l-pop").addEventListener("click", function () {
+  llog('<div class="repl">>>> 零食.pop()</div>');
+  if (!snacks.length) {
+    llog('<div class="err">IndexError: pop from empty list 😅</div>');
+    $("l-msg").textContent = "😅 篮子是空的，没有零食可以吃啦！";
+    beep(280, .15);
+    return;
+  }
+  var s = snacks.pop();
+  llog("<div>" + s + " （pop 会把拿出来的东西交给你哦）</div>");
+  $("l-msg").textContent = "";
+  renderSnacks(-1);
+  beep(420, .08);
+});
+$("l-len").addEventListener("click", function () {
+  llog('<div class="repl">>>> len(零食)</div>');
+  llog("<div>" + snacks.length + "</div>");
+  $("l-msg").textContent = "🔢 篮子里现在有 " + snacks.length + " 个零食";
+  beep(700, .08);
+});
+$("l-get").addEventListener("click", function () {
+  var i = parseInt($("l-idx").value);
+  llog('<div class="repl">>>> 零食[' + i + "]</div>");
+  if (isNaN(i) || i < 0 || i >= snacks.length) {
+    llog('<div class="err">IndexError: list index out of range 😅</div>');
+    $("l-msg").textContent = snacks.length
+      ? "😅 没有第 " + i + " 号盒子！现在只有 0 ~ " + (snacks.length - 1) + " 号（编号从 0 开始哦）"
+      : "😅 篮子是空的，先放点零食吧！";
+    beep(280, .15);
+    return;
+  }
+  llog("<div>" + snacks[i] + "</div>");
+  $("l-msg").textContent = "🤏 第 " + i + " 号盒子里是 " + snacks[i];
+  renderSnacks(i);
+  beep(760, .08);
+});
+$("l-taste").addEventListener("click", async function () {
+  if (lBusy) return;
+  if (!snacks.length) { $("l-msg").textContent = "😅 篮子是空的，先放点零食吧！"; return; }
+  lBusy = true;
+  $("l-msg").textContent = "";
+  llog('<div class="repl">>>> for s in 零食:</div>');
+  llog('<div class="repl">...     print(f"尝一尝 {s}")</div>');
+  await sleep(500);
+  for (var i = 0; i < snacks.length; i++) {
+    renderSnacks(i);
+    llog("<div>尝一尝 " + snacks[i] + "</div>");
+    beep(520 + i * 70, .08);
+    await sleep(600);
+  }
+  renderSnacks(-1);
+  llog("<div>😋 全部尝完啦！</div>");
+  lBusy = false;
+});
+renderSnacks(-1);
+
+/* ================= 关卡 8：函数 ================= */
+var fnBusy = false;
+async function castSpell(name) {
+  if (fnBusy) return;
+  fnBusy = true;
+  name = (name || "").trim() || "小明";
+  $("fn-name").value = name;
+  $("fn-cname").textContent = name;
+  ["fn-l1", "fn-l2", "fn-l3", "fn-l4"].forEach(function (id) { $(id).classList.remove("hl"); });
+  var c = $("fn-console");
+  $("fn-l1").classList.add("hl");
+  await sleep(350);
+  $("fn-l1").classList.remove("hl");
+  $("fn-l4").classList.add("hl");
+  c.innerHTML += '<div class="repl">>>> 打招呼("' + esc(name) + '")</div>';
+  c.scrollTop = c.scrollHeight;
+  await sleep(400);
+  $("fn-l2").classList.add("hl");
+  c.innerHTML += "<div>你好，" + esc(name) + "！</div>";
+  c.scrollTop = c.scrollHeight;
+  beep(600, .08);
+  await sleep(500);
+  $("fn-l2").classList.remove("hl");
+  $("fn-l3").classList.add("hl");
+  c.innerHTML += "<div>今天也要加油鸭！💪</div>";
+  c.scrollTop = c.scrollHeight;
+  beep(750, .08);
+  await sleep(500);
+  $("fn-l3").classList.remove("hl");
+  $("fn-l4").classList.remove("hl");
+  fnBusy = false;
+}
+$("fn-cast").addEventListener("click", function () { castSpell($("fn-name").value); });
+document.querySelectorAll("[data-name]").forEach(function (btn) {
+  btn.addEventListener("click", function () { castSpell(btn.getAttribute("data-name")); });
+});
+
+/* ================= 关卡 9：猜数字 ================= */
+var secret, tries, playing;
+var GSLINES = ["gs-l1", "gs-l2", "gs-l3", "gs-l4", "gs-l5", "gs-l6", "gs-l7"];
+function newGame() {
+  secret = 1 + Math.floor(Math.random() * 10);
+  tries = 0;
+  playing = true;
+  $("gs-tries").textContent = "已猜 0 次";
+  $("gs-msg").textContent = "🤫 我已经想好了一个 1~10 的数字，开始猜吧！";
+  $("gs-console").innerHTML = '<span class="tip"># 程序输出</span>';
+  GSLINES.forEach(function (id) { $(id).classList.remove("hl"); });
+}
+function gsLog(html) {
+  var c = $("gs-console");
+  c.innerHTML += html;
+  c.scrollTop = c.scrollHeight;
+}
+$("gs-btn").addEventListener("click", function () {
+  if (!playing) { $("gs-msg").textContent = "👉 点「再来一局」开始新游戏～"; return; }
+  var g = parseInt($("gs-input").value);
+  if (isNaN(g) || g < 1 || g > 10) { $("gs-msg").textContent = "😅 要猜 1~10 的数字哦！"; return; }
+  tries += 1;
+  $("gs-tries").textContent = "已猜 " + tries + " 次";
+  GSLINES.forEach(function (id) { $(id).classList.remove("hl"); });
+  gsLog("<div>猜一个数字：" + g + "</div>");
+  if (g > secret) {
+    $("gs-l1").classList.add("hl"); $("gs-l2").classList.add("hl");
+    gsLog("<div>大了！再小一点 👇</div>");
+    $("gs-msg").textContent = "👇 大了！往小猜～";
+    beep(330, .12);
+  } else if (g < secret) {
+    $("gs-l3").classList.add("hl"); $("gs-l4").classList.add("hl");
+    gsLog("<div>小了！再大一点 👆</div>");
+    $("gs-msg").textContent = "👆 小了！往大猜～";
+    beep(440, .12);
+  } else {
+    ["gs-l5", "gs-l6", "gs-l7"].forEach(function (id) { $(id).classList.add("hl"); });
+    gsLog("<div>猜对啦！🎉</div>");
+    $("gs-msg").innerHTML = "🎉 猜对啦！答案就是 <b>" + secret + "</b>，你用了 <b>" + tries + "</b> 次！" +
+      (tries <= 4 ? " 太厉害了！🏆" : " 试试每次猜中间数（二分法），最多 4 次哦！");
+    playing = false;
+    beep(660, .1); setTimeout(function () { beep(880, .1); }, 120); setTimeout(function () { beep(1100, .2); }, 240);
+  }
+});
+$("gs-input").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") $("gs-btn").click();
+});
+$("gs-again").addEventListener("click", newGame);
+newGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>环境搭建小助手 · Thonny 安装与使用</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 16px 60px;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #fff9e6 0%, #e8f7ff 50%, #fde8ff 100%);
+    color: #333;
+  }
+  .topbar { max-width: 900px; margin: 16px auto 0; font-size: 14px; }
+  .topbar a { color: #6c5ce7; text-decoration: none; font-weight: bold; }
+  .topbar a:hover { text-decoration: underline; }
+  .hero { text-align: center; padding: 28px 0 8px; }
+  .hero h1 { font-size: 34px; margin: 0; color: #2d3436; }
+  .hero p { color: #777; font-size: 16px; }
+  .card {
+    max-width: 900px; margin: 28px auto; background: #fff;
+    border-radius: 20px; padding: 26px 30px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.08);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 24px; }
+  .card .idea { color: #777; font-size: 15px; margin: 6px 0 18px; line-height: 1.8; }
+  .badge {
+    display: inline-block; background: #2ecc71; color: #fff; font-size: 12px;
+    border-radius: 999px; padding: 2px 12px; margin-right: 8px; vertical-align: 4px;
+  }
+  .steps { counter-reset: step; margin: 10px 0; }
+  .step {
+    position: relative; padding: 14px 16px 14px 58px; margin: 12px 0;
+    background: #f8f9ff; border-radius: 14px; font-size: 15.5px; line-height: 1.8;
+  }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: 14px; top: 14px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe); color: #fff;
+    font-weight: bold; display: flex; align-items: center; justify-content: center;
+  }
+  .step b { color: #6c5ce7; }
+  .step .warn { color: #e17055; font-weight: bold; }
+  .dls { display: flex; gap: 16px; flex-wrap: wrap; margin: 14px 0; }
+  .dlcard {
+    flex: 1; min-width: 220px; border: 2px solid #e6e9ff; border-radius: 16px;
+    padding: 18px; text-align: center; transition: transform .15s, border-color .15s;
+  }
+  .dlcard:hover { transform: translateY(-3px); border-color: #6c5ce7; }
+  .dlcard .icon { font-size: 40px; }
+  .dlcard h3 { margin: 8px 0 4px; font-size: 17px; }
+  .dlcard .meta { color: #999; font-size: 13px; margin-bottom: 12px; }
+  .dlbtn {
+    display: inline-block; background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    color: #fff; font-weight: bold; text-decoration: none;
+    padding: 10px 22px; border-radius: 999px; font-size: 15px;
+  }
+  .dlbtn:hover { transform: scale(1.05); }
+  .dlbtn.mac { background: linear-gradient(135deg, #00a8a8, #55d8d8); }
+  .dlbtn.win { background: linear-gradient(135deg, #0984e3, #74b9ff); }
+  /* 模拟 Thonny 窗口 */
+  .mockwin {
+    border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.15);
+    margin: 16px 0; font-family: Menlo, Consolas, monospace; font-size: 14px;
+  }
+  .mockbar { background: #ececf1; padding: 8px 14px; display: flex; gap: 8px; align-items: center; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+  .mockbar .title { color: #888; font-size: 13px; margin-left: 8px; font-family: "PingFang SC", sans-serif; }
+  .mockrun {
+    margin-left: auto; background: #28c840; color: #fff; border-radius: 6px;
+    padding: 2px 12px; font-size: 13px; font-weight: bold; font-family: "PingFang SC", sans-serif;
+  }
+  .mockedit { background: #ffffff; color: #2d3436; padding: 14px 18px; line-height: 1.9; border-bottom: 2px dashed #dfe6e9; }
+  .mockshell { background: #2d2d3a; color: #7cfc00; padding: 14px 18px; line-height: 1.9; }
+  .kw { color: #ff79c6; } .str { color: #f1fa8c; } .num { color: #bd93f9; }
+  .fn { color: #50fa7b; } .cm { color: #8b95a7; }
+  .mockedit .kw { color: #d63031; } .mockedit .str { color: #00b894; }
+  .mockedit .fn { color: #0984e3; } .mockedit .num { color: #6c5ce7; }
+  .mockedit .cm { color: #b2bec3; }
+  details {
+    background: #f8f9ff; border-radius: 12px; padding: 12px 18px; margin: 10px 0;
+  }
+  summary { cursor: pointer; font-weight: bold; color: #6c5ce7; font-size: 15.5px; }
+  details p, details code { font-size: 14.5px; }
+  details code, .inlinecode {
+    background: #2d2d3a; color: #f1fa8c; border-radius: 6px; padding: 2px 8px;
+    font-family: Menlo, Consolas, monospace; font-size: 13px;
+  }
+  .summarybox {
+    background: #f0fff4; border-left: 5px solid #2ecc71; border-radius: 8px;
+    padding: 10px 16px; margin-top: 18px; font-size: 15px; color: #555;
+  }
+  .nextbtns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .bigbtn {
+    display: inline-block; background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    color: #fff; font-weight: bold; text-decoration: none; font-size: 16px;
+    padding: 12px 26px; border-radius: 12px; transition: transform .15s;
+  }
+  .bigbtn:hover { transform: scale(1.04); }
+  .bigbtn.turtle { background: linear-gradient(135deg, #00a8a8, #55d8d8); }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  🏠 <a href="../index.html">入门首页</a> ·
+  🖼️ <a href="previews/gallery.html">案例画廊</a> ·
+  🛠️ <b>环境搭建</b> ·
+  🐍 <a href="python_syntax.html">语法魔法学院</a> ·
+  🐢 <a href="turtle_intro.html">海龟画图乐园</a>
+</nav>
+
+<div class="hero">
+  <h1>🛠️ 环境搭建小助手</h1>
+  <p>10 分钟装好编程工具，写出你的第一行 Python 代码！</p>
+</div>
+
+<!-- ============ 认识工具 ============ -->
+<section class="card">
+  <h2><span class="badge">第 0 步</span>🎒 认识我们的工具</h2>
+  <p class="idea" style="font-size:16px">
+    🧠 <b>Python</b> 是让电脑听懂我们指令的"语言"。<br>
+    ✏️ <b>Thonny</b> 是专门为初学者设计的写代码软件——<b>它自带 Python</b>，
+    装好它一个就全齐了，不用安装任何别的东西！而且完全免费。
+  </p>
+  <div class="summarybox">💡 就像画画需要"画笔 + 画纸"：Thonny 既是画笔也是画纸，Python 已经装在画笔里啦。</div>
+</section>
+
+<!-- ============ 下载 ============ -->
+<section class="card">
+  <h2><span class="badge">第 1 步</span>📥 下载安装包（本站直链，速度快）</h2>
+  <p class="idea">根据你的电脑选择对应的安装包。如果官网下载很慢，就用这里的——文件和官网一模一样。</p>
+
+  <div class="dls">
+    <div class="dlcard">
+      <div class="icon">🍎</div>
+      <h3>Mac · 苹果芯片</h3>
+      <div class="meta">M1 / M2 / M3 / M4 芯片<br>thonny-5.0.0-arm64.pkg（约 47 MB）</div>
+      <a class="dlbtn mac" href="downloads/thonny-5.0.0-arm64.pkg" download>⬇️ 下载 Mac (M 芯片) 版</a>
+    </div>
+    <div class="dlcard">
+      <div class="icon">💻</div>
+      <h3>Mac · Intel 芯片</h3>
+      <div class="meta">2020 年前的老款 Mac<br>thonny-5.0.0-x64.pkg（约 47 MB）</div>
+      <a class="dlbtn mac" href="downloads/thonny-5.0.0-x64.pkg" download>⬇️ 下载 Mac (Intel) 版</a>
+    </div>
+    <div class="dlcard">
+      <div class="icon">🪟</div>
+      <h3>Windows</h3>
+      <div class="meta">Windows 10 / 11（64 位）<br>thonny-5.0.0-x64.exe（约 24 MB）</div>
+      <a class="dlbtn win" href="downloads/thonny-5.0.0-x64.exe" download>⬇️ 下载 Windows 版</a>
+    </div>
+  </div>
+
+  <details>
+    <summary>🤔 怎么知道我的 Mac 是苹果芯片还是 Intel？</summary>
+    <p>点屏幕左上角的  苹果logo → <b>关于本机</b>：写着"芯片 Apple M?"就是 <b>苹果芯片</b>；写着"处理器 Intel"就是 <b>Intel 芯片</b>。</p>
+  </details>
+  <details>
+    <summary>🐢 电脑太旧（Windows 7 / 8）怎么办？</summary>
+    <p>Thonny 5.0 需要 Windows 10 以上。老电脑可以去官网下载旧版 <span class="inlinecode">thonny-py38</span>：<a href="https://thonny.org" target="_blank">thonny.org</a></p>
+  </details>
+</section>
+
+<!-- ============ Mac 安装 ============ -->
+<section class="card">
+  <h2><span class="badge">第 2 步 · Mac</span>🍎 Mac 安装步骤</h2>
+  <div class="steps">
+    <div class="step">在"下载"文件夹里找到刚下载的 <b>.pkg</b> 文件，<b>双击</b>打开它。</div>
+    <div class="step">安装器弹出来后，一路点 <b>继续 → 同意 → 安装</b>，中间会要求输入<b>电脑开机密码</b>（请爸爸妈妈帮忙）。</div>
+    <div class="step">看到"安装成功"后，打开 <b>启动台（Launchpad）</b>，找到 🐍 图标的 <b>Thonny</b>，点开它！</div>
+    <div class="step"><span class="warn">如果提示"无法验证开发者"：</span>别慌！打开 <b>系统设置 → 隐私与安全性</b>，拉到下面点 <b>"仍要打开"</b>；或者在 Thonny 图标上<b>点右键 → 打开</b>。</div>
+  </div>
+</section>
+
+<!-- ============ Windows 安装 ============ -->
+<section class="card">
+  <h2><span class="badge">第 2 步 · Windows</span>🪟 Windows 安装步骤</h2>
+  <div class="steps">
+    <div class="step">在"下载"文件夹里找到 <b>thonny-5.0.0-x64.exe</b>，<b>双击</b>运行。</div>
+    <div class="step"><span class="warn">如果弹出蓝色窗口"Windows 已保护你的电脑"：</span>这是因为它不认识新软件，不是病毒！点 <b>"更多信息"</b> → <b>"仍要运行"</b>。</div>
+    <div class="step">安装向导里一路点 <b>Next → Install → Finish</b> 就好。</div>
+    <div class="step">在<b>桌面</b>或<b>开始菜单</b>找到 <b>Thonny</b>，双击打开！</div>
+  </div>
+</section>
+
+<!-- ============ 第一次使用 ============ -->
+<section class="card">
+  <h2><span class="badge">第 3 步</span>🚀 第一次使用：你好，Python！</h2>
+  <p class="idea">Thonny 的界面分两块：<b>上面</b>是写代码的地方，<b>下面</b>是 Shell（代码的运行结果会出现在这里）。<br>
+  在上面输入这行代码，然后点<b>绿色运行按钮 ▶</b>（或按 F5），取个文件名保存（比如 <span class="inlinecode">hello.py</span>）：</p>
+
+  <div class="mockwin">
+    <div class="mockbar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="title">Thonny · hello.py</span>
+      <span class="mockrun">▶ 运行 (F5)</span>
+    </div>
+    <div class="mockedit">
+      <span class="fn">print</span>(<span class="str">"你好，Python！我学会编程啦！"</span>)
+    </div>
+    <div class="mockshell">
+      你好，Python！我学会编程啦！<br>
+      >>>
+    </div>
+  </div>
+
+  <div class="summarybox">🎉 如果下面的 Shell 里出现了这句话——<b>恭喜你，写出了人生第一个程序！</b></div>
+</section>
+
+<!-- ============ 小海龟测试 ============ -->
+<section class="card">
+  <h2><span class="badge">第 4 步</span>🐢 终极测试：召唤小海龟</h2>
+  <p class="idea">我们的课程会用到"turtle 小海龟画图"。把下面这段代码<b>原样抄进</b> Thonny，按 F5 运行：</p>
+
+  <div class="mockwin">
+    <div class="mockbar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="title">Thonny · turtle_test.py</span>
+      <span class="mockrun">▶ 运行 (F5)</span>
+    </div>
+    <div class="mockedit">
+      <span class="kw">import</span> turtle          <span class="cm"># 请出小海龟</span><br>
+      turtle.pencolor(<span class="str">"tomato"</span>)  <span class="cm"># 番茄红色画笔</span><br>
+      <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">4</span>):     <span class="cm"># 重复 4 次</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;turtle.forward(<span class="num">100</span>)   <span class="cm"># 前进 100 步</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;turtle.left(<span class="num">90</span>)       <span class="cm"># 左转 90°</span><br>
+      turtle.done()            <span class="cm"># 画完啦</span>
+    </div>
+  </div>
+
+  <div class="summarybox">✅ <b>成功标志：</b>弹出一个窗口，小海龟画出一个<b>红色的正方形</b>！看到它，就说明环境 100% 搭好了。<br>
+  接下来可以去 <a href="previews/gallery.html">案例画廊</a> 下载第 1 课的案例，用 Thonny 打开运行试试！</div>
+</section>
+
+<!-- ============ 常见问题 ============ -->
+<section class="card">
+  <h2><span class="badge">锦囊</span>❓ 常见问题（请爸爸妈妈一起看）</h2>
+
+  <details>
+    <summary>🍎 Mac 提示"安装包已损坏"或"无法验证开发者"怎么办？</summary>
+    <p>这是 macOS 的安全提醒，不是真的损坏。方法一：在 Thonny 图标上<b>右键 → 打开</b>。
+    方法二（需要家长操作）：打开"终端"，输入下面命令后回车（会要求输入开机密码）：<br>
+    <code>sudo xattr -rd com.apple.quarantine /Applications/Thonny.app</code></p>
+  </details>
+  <details>
+    <summary>🪟 Windows 弹出蓝色 SmartScreen 警告，是病毒吗？</summary>
+    <p>不是。Thonny 是开源免费软件，SmartScreen 只是因为下载量少而不认识它。点<b>"更多信息"→"仍要运行"</b>即可。</p>
+  </details>
+  <details>
+    <summary>🐢 运行 turtle 程序时，画图窗口不见了？</summary>
+    <p>窗口可能躲在 Thonny 后面了：Mac 看程序坞、Windows 看任务栏，找一下画图窗口；另外代码最后一行记得写 <code>turtle.done()</code>，窗口才会乖乖停住。</p>
+  </details>
+  <details>
+    <summary>📥 这里的安装包和官网一样吗？官网地址是多少？</summary>
+    <p>完全一样，来自 Thonny 官方发布（GitHub Releases），官网是 <a href="https://thonny.org" target="_blank">thonny.org</a>。这里只是做了镜像，方便国内快速下载。</p>
+  </details>
+</section>
+
+<!-- ============ 下一步 ============ -->
+<section class="card" style="text-align:center">
+  <div style="font-size:46px">🎓🎉</div>
+  <p style="font-size:18px"><b>环境搭建完成！</b>真正的冒险现在开始：</p>
+  <div class="nextbtns">
+    <a class="bigbtn" href="python_syntax.html">🐍 去语法魔法学院 →</a>
+    <a class="bigbtn turtle" href="turtle_intro.html">🐢 去海龟画图乐园 →</a>
+  </div>
+</section>
+
+</body>
+</html>
