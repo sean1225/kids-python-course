@@ -19,7 +19,7 @@ python3 01_rainbow_spiral.py
 
 | 页面 | 内容 | 互动设计 |
 |------|------|---------|
-| `lesson/setup_guide.html` | 🛠️ 环境搭建小助手（第 0 课） | Mac（M 芯片/Intel）/ Windows 双平台安装图解；**Thonny 安装包放在 `lesson/downloads/` 本站直链**（官网国内下载慢）；Thonny 界面认识、第一个程序、小海龟运行测试、家长 FAQ（开发者验证/SmartScreen/窗口找不到等） |
+| `lesson/setup_guide.html` | 🛠️ 环境搭建小助手（第 0 课） | Mac（M 芯片/Intel）/ Windows 双平台安装图解；**Thonny 安装包本站直链（`lesson/downloads/`）+ 官网备用链接**，另有 pip 清华镜像极速兜底；Thonny 界面认识、第一个程序、小海龟运行测试、家长 FAQ（开发者验证/SmartScreen/窗口找不到等） |
 | `lesson/python_syntax.html` | 🐍 Python 语法魔法学院（9 个关卡） | ①**变量**：输入名字年龄实时改代码 + 🎂过生日演示 `age = age + 1`；②**运算符**：苹果🍎分组演示 `//` 和 `%`，除数为 0 会"报错"；③**if/else**：开关切换 True/False、拖温度滑块、**自己改条件（运算符+数字）**，分支实时高亮；④**if/elif/else**：分数滑块走多路分支，显示条件检查路径（✅/❌）；⑤**for**：小兔子采蘑菇动画逐行执行；⑥**while**：充电游戏先猜次数再验证（+34 会充到 102）；⑦**列表**：零食篮子玩 append/pop/len/下标，越界会出现"IndexError"，for 挨个尝一遍；⑧**函数**：打招呼魔法演示 def/参数/调用，快捷按钮展示"定义一次用多次"；⑨**猜数字游戏**：random+input+while+if/elif+break 综合应用，附"二分法"彩蛋 |
 | `lesson/turtle_intro.html` | 🐢 海龟画图乐园（6 个关卡） | ①**按钮遥控器**：点按钮指挥海龟，**自动生成真实 Python 代码**（发现"编程=下命令"）；②**坐标寻宝**：读网格坐标，用 `goto(x, y)` 挖宝石💎；③**for 循环**：调边数/边长画多边形，一键五角星、彩虹螺旋，逐行高亮动画；④**填色魔法**：begin_fill/end_fill "嘭"地填满图形；⑤**函数印章**：def 打包图形，**点击画布盖章**，还能 write() 签名；⑥**随机烟花**：randint/choice 放烟花，每次都不一样 |
 

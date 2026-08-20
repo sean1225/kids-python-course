@@ -44,7 +44,7 @@ COURSEWARE = {
             "href": "lesson/setup_guide.html", "badge": "第 0 课 · 先学这个", "cls": "b1",
             "title": "🛠️ 环境搭建小助手",
             "feats": ["Mac / Windows 双平台安装图解",
-                      "Thonny 安装包本站直链，秒级下载",
+                      "Thonny 安装包：本站直链 + 官网备用",
                       "界面认识 + 写出第一个程序",
                       "小海龟运行测试 + 家长 FAQ"],
             "btn": "开始搭建 →", "btncls": "turtle",
