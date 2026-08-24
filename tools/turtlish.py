@@ -5,6 +5,7 @@
 只覆盖课程案例用到的 API 子集，不能替代真正的 turtle 模块。
 """
 import math
+import os
 
 _W, _H = 640, 640          # 画布尺寸（turtle 坐标系，中心为原点）
 _bg = "white"              # 背景色
@@ -13,6 +14,30 @@ _pens = []                 # 所有画笔
 _elems = []                # [[pen, svg片段], ...] 按绘制顺序
 _timers = []               # ontimer 注册的回调
 _keys = {}                 # onkey 注册的按键回调
+_frames = None             # 逐帧捕获状态（生成 GIF 动图用）
+
+
+def _frames_start(dirpath, every=1):
+    """开启逐帧捕获：每新增 every 个绘图元素保存一帧 SVG"""
+    global _frames
+    os.makedirs(dirpath, exist_ok=True)
+    _frames = {"dir": dirpath, "every": every, "idx": 0, "since": 0}
+
+
+def _save_frame():
+    if _frames is None:
+        return
+    _frames["idx"] += 1
+    _save_svg(os.path.join(_frames["dir"], "f%04d.svg" % _frames["idx"]))
+
+
+def _add_elem(pen, s):
+    _elems.append([pen, s])
+    if _frames:
+        _frames["since"] += 1
+        if _frames["since"] >= _frames["every"]:
+            _frames["since"] = 0
+            _save_frame()
 
 
 def _rgb(c):
@@ -51,9 +76,9 @@ class Pen:
         if self._isdown:
             ax, ay = _xy(self._x, self._y)
             bx, by = _xy(nx, ny)
-            _elems.append([self,
+            _add_elem(self,
                 f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{bx:.1f}" y2="{by:.1f}" '
-                f'stroke="{_rgb(self._pc)}" stroke-width="{self._ps}" stroke-linecap="round"/>'])
+                f'stroke="{_rgb(self._pc)}" stroke-width="{self._ps}" stroke-linecap="round"/>')
         self._x, self._y = float(nx), float(ny)
         if self._filling:
             self._fbuf.append((self._x, self._y))
@@ -120,9 +145,9 @@ class Pen:
         if self._isdown:
             allpts = [(self._x, self._y)] + pts
             pp = " ".join(f"{sx:.1f},{sy:.1f}" for sx, sy in (_xy(x, y) for x, y in allpts))
-            _elems.append([self,
+            _add_elem(self,
                 f'<polyline points="{pp}" fill="none" stroke="{_rgb(self._pc)}" '
-                f'stroke-width="{self._ps}" stroke-linecap="round"/>'])
+                f'stroke-width="{self._ps}" stroke-linecap="round"/>')
         if self._filling:
             self._fbuf.extend(pts)
         self._x, self._y = pts[-1]
@@ -176,7 +201,7 @@ class Pen:
     def end_fill(self):
         if len(self._fbuf) > 2:
             pp = " ".join(f"{sx:.1f},{sy:.1f}" for sx, sy in (_xy(x, y) for x, y in self._fbuf))
-            _elems.append([self, f'<polygon points="{pp}" fill="{_rgb(self._fc)}"/>'])
+            _add_elem(self, f'<polygon points="{pp}" fill="{_rgb(self._fc)}"/>')
         self._filling = False
         self._fbuf = []
 
@@ -186,8 +211,8 @@ class Pen:
             size = max(self._ps + 4, self._ps * 2)
         c = _rgb(color[0]) if color else _rgb(self._pc)
         sx, sy = _xy(self._x, self._y)
-        _elems.append([self,
-            f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="{size / 2:.1f}" fill="{c}"/>'])
+        _add_elem(self,
+            f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="{size / 2:.1f}" fill="{c}"/>')
 
     def write(self, arg, move=False, align="left", font=("Arial", 8, "normal")):
         self._touched = True
@@ -196,10 +221,10 @@ class Pen:
         anchor = {"left": "start", "center": "middle", "right": "end"}.get(align, "start")
         weight = "bold" if "bold" in str(style).lower() else "normal"
         text = str(arg).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        _elems.append([self,
+        _add_elem(self,
             f'<text x="{sx:.1f}" y="{sy:.1f}" font-family="PingFang SC, Hiragino Sans GB, Arial" '
             f'font-size="{size * 1.35:.0f}" font-weight="{weight}" text-anchor="{anchor}" '
-            f'fill="{_rgb(self._pc)}">{text}</text>'])
+            f'fill="{_rgb(self._pc)}">{text}</text>')
 
     def clear(self):
         _elems[:] = [e for e in _elems if e[0] is not self]

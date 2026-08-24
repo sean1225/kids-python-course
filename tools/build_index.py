@@ -84,42 +84,42 @@ COURSEWARE = {
 CASES = {
     "beginner": [
         {
-            "file": "01_rainbow_spiral.py", "img": "01_rainbow_spiral.png",
+            "file": "01_rainbow_spiral.py", "img": "01_rainbow_spiral.gif",
             "title": "01 彩虹螺旋", "level": "⭐ 入门", "cls": "b1",
             "tags": ["for 循环", "列表", "取模 %", "变量递增"],
             "desc": "10 行代码画出炫酷螺旋，改一个角度数字图案就大变样，第一节课的成就感担当。",
             "challenge": "课堂挑战：把 59 改成 60 / 90 / 121，看看图案怎么变？",
         },
         {
-            "file": "02_starry_sky.py", "img": "02_starry_sky.png",
+            "file": "02_starry_sky.py", "img": "02_starry_sky.gif",
             "title": "02 梦幻星空", "level": "⭐ 入门", "cls": "b1",
             "tags": ["函数", "参数", "random", "坐标", "填充"],
             "desc": "把画星星封装成函数，再用随机数撒满天空，每次运行都不一样。",
             "challenge": "课堂挑战：画出你的星座，或加一栋亮灯的小房子。",
         },
         {
-            "file": "03_spirograph.py", "img": "03_spirograph.png",
+            "file": "03_spirograph.py", "img": "03_spirograph.gif",
             "title": "03 几何万花尺", "level": "⭐⭐ 进阶", "cls": "b2",
             "tags": ["循环嵌套", "角度均分", "数学对称"],
             "desc": "编程与数学的完美结合：为什么 18 个圆正好围成一圈？360÷18！",
             "challenge": "课堂挑战：把 18 改成 12 或 24，数一数花瓣数量怎么变？",
         },
         {
-            "file": "04_my_house.py", "img": "04_my_house.png",
+            "file": "04_my_house.py", "img": "04_my_house.gif",
             "title": "04 温馨小屋", "level": "⭐⭐ 进阶", "cls": "b2",
             "tags": ["函数拆解", "坐标规划", "自顶向下设计"],
             "desc": "大画面拆成小图形：长方形+三角形+圆形就够盖一栋房子，培养工程思维。",
             "challenge": "课堂挑战：加烟囱和炊烟，或画出门前的栅栏。",
         },
         {
-            "file": "05_koch_snowflake.py", "img": "05_koch_snowflake.png",
+            "file": "05_koch_snowflake.py", "img": "05_koch_snowflake.gif",
             "title": "05 递归雪花", "level": "⭐⭐⭐ 提高", "cls": "b3",
             "tags": ["递归", "分形", "指数增长"],
             "desc": "递归不再抽象：每条边里都藏着一模一样的自己，level+1 边数翻 4 倍。",
             "challenge": "课堂挑战：把 level 改成 2 或 4（别超过 4，不然要等很久哦）。",
         },
         {
-            "file": "06_catch_ball.py", "img": "06_catch_ball.png",
+            "file": "06_catch_ball.py", "img": "06_catch_ball.gif",
             "title": "06 接球大作战", "level": "⭐⭐⭐ 提高", "cls": "b3",
             "tags": ["键盘事件", "游戏循环", "碰撞检测", "计分"],
             "desc": "从画画升级到做游戏：键盘控制、游戏循环、碰撞检测，玩自己写的游戏！",
