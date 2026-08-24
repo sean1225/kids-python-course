@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海龟大冒险 · 乐园第二弹</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 16px 60px;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #eef7ff 0%, #f3eaff 50%, #fff4e0 100%);
+    color: #333;
+  }
+  .topbar { max-width: 980px; margin: 16px auto 0; font-size: 14px; }
+  .topbar a { color: #00a8a8; text-decoration: none; font-weight: bold; }
+  .topbar a:hover { text-decoration: underline; }
+  .hero { text-align: center; padding: 28px 0 8px; }
+  .hero h1 { font-size: 34px; margin: 0; color: #2d3436; }
+  .hero p { color: #777; font-size: 16px; }
+  .card {
+    max-width: 980px; margin: 28px auto; background: #fff;
+    border-radius: 20px; padding: 26px 30px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.08);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 24px; }
+  .card .idea { color: #777; font-size: 15px; margin: 6px 0 18px; line-height: 1.8; }
+  .badge {
+    display: inline-block; background: #e17055; color: #fff; font-size: 12px;
+    border-radius: 999px; padding: 2px 12px; margin-right: 8px; vertical-align: 4px;
+  }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .col { flex: 1; min-width: 320px; }
+  .stage {
+    position: relative; width: 520px; height: 520px; max-width: 100%;
+    background: #fff; border: 3px solid #d8cfe9; border-radius: 16px; overflow: hidden;
+  }
+  .stage canvas { position: absolute; top: 0; left: 0; }
+  .stage.active { border-color: #6c5ce7; box-shadow: 0 0 0 4px rgba(108,92,231,.25); }
+  .code {
+    background: #2d2d3a; color: #f8f8f2; border-radius: 12px;
+    padding: 14px 18px; font-family: Menlo, Consolas, monospace;
+    font-size: 15px; line-height: 2; overflow: auto; max-height: 300px;
+  }
+  .code .line { padding: 0 8px; border-radius: 6px; transition: background .25s; white-space: pre; }
+  .code .line.hl { background: rgba(80, 250, 123, .28); box-shadow: inset 3px 0 0 #50fa7b; }
+  .kw { color: #ff79c6; } .str { color: #f1fa8c; } .num { color: #bd93f9; }
+  .fn { color: #50fa7b; } .cm { color: #8b95a7; } .var { color: #8be9fd; }
+  .btn {
+    border: none; border-radius: 12px; padding: 10px 18px; font-size: 16px;
+    font-weight: bold; color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    box-shadow: 0 4px 12px rgba(108,92,231,.3); transition: transform .15s;
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.03); }
+  .btn:active { transform: scale(.95); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn.green { background: linear-gradient(135deg, #00b894, #55efc4); }
+  .btn.orange { background: linear-gradient(135deg, #e17055, #fab1a0); }
+  .btn.teal { background: linear-gradient(135deg, #00a8a8, #55d8d8); }
+  .btn.gray { background: linear-gradient(135deg, #636e72, #b2bec3); }
+  .pad { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; font-size: 16px; }
+  .counter-badge {
+    display: inline-block; background: #ffeaa7; border-radius: 10px;
+    padding: 4px 14px; font-size: 16px; font-weight: bold; color: #d63031;
+  }
+  .verdict { font-size: 17px; font-weight: bold; margin: 10px 0 4px; min-height: 26px; }
+  .summary {
+    background: #f3efff; border-left: 5px solid #6c5ce7; border-radius: 8px;
+    padding: 10px 16px; margin-top: 18px; font-size: 15px; color: #555;
+  }
+  .finale { text-align: center; font-size: 18px; }
+  .finale .big { font-size: 46px; }
+  .finale code { background: #2d2d3a; color: #f1fa8c; border-radius: 8px; padding: 3px 10px; }
+  /* 键盘画板提示 */
+  .keys { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .key {
+    background: #2d2d3a; color: #f1fa8c; border-radius: 8px; padding: 6px 12px;
+    font-family: Menlo, monospace; font-size: 14px; font-weight: bold;
+  }
+  /* 调色盘 */
+  .swatch {
+    width: 110px; height: 110px; border-radius: 18px; border: 3px solid #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,.18); transition: background .1s;
+  }
+  .slider-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 16px; font-weight: bold; }
+  .slider-row input[type=range] { width: 200px; }
+  .slider-row .rv { font-family: Menlo, monospace; width: 40px; display: inline-block; }
+  input[type=range].r { accent-color: #e74c3c; }
+  input[type=range].g { accent-color: #27ae60; }
+  input[type=range].b { accent-color: #2980b9; }
+  /* 北斗七星 */
+  .star {
+    position: absolute; transform: translate(-50%, -50%); font-size: 30px;
+    cursor: pointer; z-index: 6; user-select: none; transition: transform .15s;
+    text-shadow: 0 0 12px #fff7ae;
+  }
+  .star:hover { transform: translate(-50%, -50%) scale(1.4); }
+  .star.done { filter: drop-shadow(0 0 8px gold); }
+  .star .lb {
+    position: absolute; top: 30px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; color: #ffeaa7; font-family: Menlo, monospace;
+    white-space: nowrap; text-shadow: none;
+  }
+  .star .ord {
+    position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; color: #fff; font-weight: bold; text-shadow: none;
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  🏠 <a href="../index.html">入门首页</a> ·
+  🛠️ <a href="setup_guide.html">环境搭建</a> ·
+  🖼️ <a href="previews/gallery.html">案例画廊</a> ·
+  🐢 <a href="turtle_intro.html">海龟画图乐园</a> ·
+  🧭 <b>海龟大冒险</b>
+</nav>
+
+<div class="hero">
+  <h1>🧭 海龟大冒险 · 乐园第二弹</h1>
+  <p>四个新冒险：键盘作画、迷宫闯关、调色实验、星空连线！</p>
+</div>
+
+<!-- ============ 关卡 1：键盘画板 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 1</span>⌨️ 键盘画板 —— 手指就是画笔</h2>
+  <p class="idea">先<b>点一下画布</b>接管键盘，然后用方向键直接驾驶小海龟作画！右边会同步生成代码哦。</p>
+
+  <div class="row">
+    <div>
+      <div class="stage" id="kb-stage" style="cursor:pointer">
+        <canvas id="c1-bg" width="520" height="520"></canvas>
+        <canvas id="c1-cur" width="520" height="520"></canvas>
+      </div>
+      <div class="pad">
+        <span class="counter-badge" id="kb-state">🖱️ 先点一下画布激活键盘</span>
+      </div>
+      <div class="keys">
+        <span class="key">↑ 前进</span><span class="key">↓ 后退</span>
+        <span class="key">← 左转30°</span><span class="key">→ 右转30°</span>
+        <span class="key">空格 抬笔/落笔</span><span class="key">C 换颜色</span>
+        <span class="key">Z 清空</span><span class="key">Esc 退出键盘</span>
+      </div>
+    </div>
+    <div class="col">
+      <p style="margin:0 0 8px; font-weight:bold; color:#555">👇 你"敲"出来的程序</p>
+      <div class="code" id="kb-code">
+        <div class="line"><span class="kw">import</span> turtle   <span class="cm"># 请出小海龟</span></div>
+      </div>
+      <div class="summary" style="margin-top:14px">💡 <b>发现了吗：</b>你按的每个键，都是一行真实的命令。编程就是把"想做的事"变成"一串命令"！</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 关卡 2：编程迷宫 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 2</span>🏁 编程迷宫 —— 先想好，再出发</h2>
+  <p class="idea">真正的程序员不是边走边想，而是<b>先把整段程序排好，再一次运行</b>！
+  用按钮排好命令序列，帮小海龟走到 🏁 终点。撞墙也别怕，改改程序再来！</p>
+
+  <div class="row">
+    <div>
+      <div class="stage">
+        <canvas id="c2-bg" width="520" height="520"></canvas>
+        <canvas id="c2-cur" width="520" height="520"></canvas>
+      </div>
+      <div class="pad">
+        关卡：
+        <button class="btn teal" data-maze="0">第 1 关</button>
+        <button class="btn teal" data-maze="1">第 2 关</button>
+        <button class="btn teal" data-maze="2">第 3 关</button>
+        <span class="counter-badge" id="maze-lv">当前：第 1 关</span>
+      </div>
+      <div class="pad">
+        <button class="btn green" id="mz-add-f">⬆ 前进一格</button>
+        <button class="btn" id="mz-add-l">↩ 左转90°</button>
+        <button class="btn" id="mz-add-r">↪ 右转90°</button>
+      </div>
+      <div class="pad">
+        <button class="btn orange" id="mz-run">▶ 运行程序</button>
+        <button class="btn gray" id="mz-undo">↩ 撤销一步</button>
+        <button class="btn gray" id="mz-clear">🗑 清空程序</button>
+      </div>
+      <div class="verdict" id="mz-msg"></div>
+    </div>
+    <div class="col">
+      <p style="margin:0 0 8px; font-weight:bold; color:#555">👇 你排好的程序（从上到下执行）</p>
+      <div class="code" id="mz-code">
+        <div class="line"><span class="cm"># 还是空的，先点左边的按钮加命令吧！</span></div>
+      </div>
+      <div class="summary" style="margin-top:14px">💡 <b>这就是"算法"：</b>把一个大任务（走出迷宫）拆成一串小步骤。排错了没关系——程序员每天都在改程序！</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 关卡 3：RGB 调色盘 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 3</span>🎨 调色盘实验室 —— 颜色的配方</h2>
+  <p class="idea">电脑里的所有颜色，都是<b>红（R）、绿（G）、蓝（B）</b>三种光按 0~255 的分量调出来的！
+  拖动三个滑块调配你的独家颜色，然后<b>点一下画布</b>，小海龟就用这个颜色盖个章。<br>
+  试试看：三个都拉满是白色，三个都归零是黑色——为什么？</p>
+
+  <div class="row">
+    <div>
+      <div class="stage" id="rgb-stage" style="cursor:crosshair">
+        <canvas id="c3-bg" width="520" height="520"></canvas>
+        <canvas id="c3-cur" width="520" height="520"></canvas>
+      </div>
+      <div class="pad">
+        <div class="swatch" id="swatch"></div>
+        <button class="btn orange" id="rgb-random">🎲 随机颜色</button>
+        <button class="btn gray" id="rgb-clear">🧽 清空画布</button>
+      </div>
+    </div>
+    <div class="col">
+      <div class="slider-row">🟥 R <input type="range" class="r" id="rgb-r" min="0" max="255" value="255"> <span class="rv" id="rgb-rv">255</span></div>
+      <div class="slider-row">🟩 G <input type="range" class="g" id="rgb-g" min="0" max="255" value="100"> <span class="rv" id="rgb-gv">100</span></div>
+      <div class="slider-row">🟦 B <input type="range" class="b" id="rgb-b" min="0" max="255" value="80"> <span class="rv" id="rgb-bv">80</span></div>
+      <p style="margin:14px 0 8px; font-weight:bold; color:#555">👇 当前颜色的代码</p>
+      <div class="code" id="rgb-code">
+        <div class="line">turtle.colormode(<span class="num">255</span>)   <span class="cm"># 告诉海龟用 0~255 调色</span></div>
+        <div class="line">turtle.pencolor(<span class="num" id="rgb-cr">255</span>, <span class="num" id="rgb-cg">100</span>, <span class="num" id="rgb-cb">80</span>)</div>
+      </div>
+      <p style="margin:10px 0 8px; font-weight:bold; color:#555">👇 盖章记录</p>
+      <div class="code" id="rgb-log" style="max-height:150px">
+        <div class="line"><span class="cm"># 点画布试试！</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 关卡 4：北斗七星 ============ -->
+<section class="card">
+  <h2><span class="badge">关卡 4</span>⭐ 北斗七星 —— 星空连线</h2>
+  <p class="idea">夜空中有 7 颗星星，每颗都标着它的坐标。按 <b>1 → 7 的顺序点星星</b>，
+  小海龟就会用 goto 把它们连成一把"大勺子"——北斗七星！<br>
+  <b>也可以故意乱点</b>，看看会画出什么奇怪星座 😄</p>
+
+  <div class="row">
+    <div>
+      <div class="stage" id="st-stage2" style="border-color:#2c2c54">
+        <canvas id="c4-bg" width="520" height="520"></canvas>
+        <canvas id="c4-cur" width="520" height="520"></canvas>
+      </div>
+      <div class="pad">
+        <button class="btn gray" id="star-reset">🔄 重新连线</button>
+        <span class="counter-badge" id="star-msg">按 1→7 的顺序点星星</span>
+      </div>
+    </div>
+    <div class="col">
+      <p style="margin:0 0 8px; font-weight:bold; color:#555">👇 连线生成的代码</p>
+      <div class="code" id="star-code">
+        <div class="line"><span class="kw">import</span> turtle</div>
+      </div>
+      <div class="summary" style="margin-top:14px">💡 <b>看到了吗：</b>星星旁边的数字就是坐标 (x, y)。goto 命令就是"飞到坐标去"——天文台也是这样指挥望远镜的！</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 毕业 ============ -->
+<section class="card finale">
+  <div class="big">🏆🐢</div>
+  <p><b>大冒险通关！</b>键盘、迷宫、调色盘、星座——你已经是个小海龟老司机了！</p>
+  <p>去挑战真正的 Python 案例吧：<code>python3 01_rainbow_spiral.py</code></p>
+  <a href="turtle_intro.html"><button class="btn teal" style="font-size:18px">🐢 回海龟画图乐园复习 →</button></a>
+</section>
+
+<script>
+function $(id) { return document.getElementById(id); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function beep(freq, dur) {
+  try {
+    var ac = beep._ac || (beep._ac = new (window.AudioContext || window.webkitAudioContext)());
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.frequency.value = freq; g.gain.value = 0.08;
+    o.start(); o.stop(ac.currentTime + (dur || 0.12));
+  } catch (e) {}
+}
+
+/* ================= 小海龟引擎（与乐园第一弹相同） ================= */
+function makeTurtle(bgId, curId) {
+  var bg = $(bgId), cur = $(curId);
+  var dctx = bg.getContext("2d"), cctx = cur.getContext("2d");
+  var W = bg.width, H = bg.height;
+  var t = { x: 0, y: 0, h: 0, down: true, color: "#e74c3c", width: 3,
+            filling: false, fillbuf: [], fillcolor: "#f1c40f" };
+  function px(x, y) { return [W / 2 + x, H / 2 - y]; }
+  function drawCursor() {
+    cctx.clearRect(0, 0, W, H);
+    var p = px(t.x, t.y);
+    cctx.save();
+    cctx.translate(p[0], p[1]);
+    cctx.rotate(-t.h * Math.PI / 180);
+    if (!t.down) cctx.globalAlpha = 0.4;
+    cctx.fillStyle = t.color;
+    cctx.strokeStyle = "#2d3436";
+    cctx.lineWidth = 1.5;
+    cctx.beginPath();
+    cctx.moveTo(13, 0); cctx.lineTo(-8, 8); cctx.lineTo(-4, 0); cctx.lineTo(-8, -8);
+    cctx.closePath(); cctx.fill(); cctx.stroke();
+    cctx.restore();
+  }
+  async function moveTo(x1, y1, speed) {
+    var x0 = t.x, y0 = t.y;
+    var dist = Math.hypot(x1 - x0, y1 - y0);
+    var steps = Math.max(1, Math.round(dist / 3));
+    var lx = x0, ly = y0;
+    for (var s = 1; s <= steps; s++) {
+      var nx = x0 + (x1 - x0) * s / steps, ny = y0 + (y1 - y0) * s / steps;
+      if (t.down) {
+        var a = px(lx, ly), b = px(nx, ny);
+        dctx.strokeStyle = t.color; dctx.lineWidth = t.width; dctx.lineCap = "round";
+        dctx.beginPath(); dctx.moveTo(a[0], a[1]); dctx.lineTo(b[0], b[1]); dctx.stroke();
+      }
+      lx = nx; ly = ny; t.x = nx; t.y = ny;
+      if (t.filling) t.fillbuf.push([nx, ny]);
+      drawCursor();
+      await sleep(speed);
+    }
+  }
+  async function forward(d, speed) {
+    var rad = t.h * Math.PI / 180;
+    await moveTo(t.x + d * Math.cos(rad), t.y + d * Math.sin(rad), speed);
+  }
+  async function turn(a) {
+    var h0 = t.h, steps = 8;
+    for (var s = 1; s <= steps; s++) {
+      t.h = h0 + a * s / steps;
+      drawCursor();
+      await sleep(16);
+    }
+    t.h = ((h0 + a) % 360 + 360) % 360;
+    drawCursor();
+  }
+  drawCursor();
+  return {
+    state: t,
+    forward: forward,
+    left: async function (a) { await turn(a); },
+    right: async function (a) { await turn(-a); },
+    goto: async function (x, y, speed) { await moveTo(x, y, speed); },
+    penup: function () { t.down = false; drawCursor(); },
+    pendown: function () { t.down = true; drawCursor(); },
+    pencolor: function (c) { t.color = c; drawCursor(); },
+    clear: function () { dctx.clearRect(0, 0, W, H); },
+    home: async function () { await moveTo(0, 0, 10); t.h = 0; drawCursor(); },
+    reset: function () { dctx.clearRect(0, 0, W, H); t.x = 0; t.y = 0; t.h = 0; drawCursor(); },
+    setheading: function (a) { t.h = ((a % 360) + 360) % 360; drawCursor(); },
+    dot: function (size, color) {
+      var p = px(t.x, t.y);
+      dctx.beginPath();
+      dctx.arc(p[0], p[1], size / 2, 0, Math.PI * 2);
+      dctx.fillStyle = color || t.color;
+      dctx.fill();
+    },
+    write: function (text, size) {
+      var p = px(t.x, t.y);
+      dctx.font = 'bold ' + size + 'px "PingFang SC", Arial';
+      dctx.fillStyle = t.color;
+      dctx.fillText(text, p[0], p[1]);
+    }
+  };
+}
+
+/* 通用：往代码面板追加一行（相邻重复命令自动合并为 ×n） */
+function makeLogger(boxId) {
+  var lastKey = null, lastEl = null, count = 0;
+  return function (key, htmlText) {
+    var box = $(boxId);
+    if (key === lastKey && lastEl) {
+      count += 1;
+      lastEl.innerHTML = htmlText + '   <span class="cm"># ×' + count + '</span>';
+    } else {
+      lastKey = key; count = 1;
+      lastEl = document.createElement("div");
+      lastEl.className = "line hl";
+      lastEl.innerHTML = htmlText;
+      box.appendChild(lastEl);
+      setTimeout(function () { lastEl && lastEl.classList.remove("hl"); }, 600);
+    }
+    box.scrollTop = box.scrollHeight;
+  };
+}
+
+/* ================= 关卡 1：键盘画板 ================= */
+var t1 = makeTurtle("c1-bg", "c1-cur");
+var kbActive = false, kbBusy = false;
+var kbColors = ["#e74c3c", "#e67e22", "#f1c40f", "#27ae60", "#2980b9", "#8e44ad", "#e84393"];
+var kbPy = ["red", "orange", "gold", "green", "deepskyblue", "purple", "hotpink"];
+var kbCi = 0;
+var kbLog = makeLogger("kb-code");
+
+function setKbActive(on) {
+  kbActive = on;
+  $("kb-stage").classList.toggle("active", on);
+  $("kb-state").textContent = on ? "⌨️ 键盘已接管！开始驾驶（Esc 退出）" : "🖱️ 先点一下画布激活键盘";
+}
+$("kb-stage").addEventListener("click", function () { setKbActive(true); });
+document.addEventListener("mousedown", function (e) {
+  if (!e.target.closest || !e.target.closest("#kb-stage")) setKbActive(false);
+});
+document.addEventListener("keydown", async function (e) {
+  if (!kbActive || kbBusy) return;
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].indexOf(e.key) >= 0) e.preventDefault();
+  kbBusy = true;
+  if (e.key === "ArrowUp") { await t1.forward(20, 3); kbLog("f20", 'turtle.forward(<span class="num">20</span>)'); }
+  else if (e.key === "ArrowDown") { await t1.forward(-20, 3); kbLog("b20", 'turtle.backward(<span class="num">20</span>)'); }
+  else if (e.key === "ArrowLeft") { await t1.left(30); kbLog("l30", 'turtle.left(<span class="num">30</span>)'); }
+  else if (e.key === "ArrowRight") { await t1.right(30); kbLog("r30", 'turtle.right(<span class="num">30</span>)'); }
+  else if (e.key === " ") {
+    if (t1.state.down) { t1.penup(); kbLog("up", "turtle.penup()"); }
+    else { t1.pendown(); kbLog("down", "turtle.pendown()"); }
+  }
+  else if (e.key === "c" || e.key === "C") {
+    kbCi = (kbCi + 1) % kbColors.length;
+    t1.pencolor(kbColors[kbCi]);
+    kbLog("color" + kbCi, 'turtle.pencolor(<span class="str">"' + kbPy[kbCi] + '"</span>)');
+  }
+  else if (e.key === "z" || e.key === "Z") { t1.clear(); kbLog("clear", "turtle.clear()"); }
+  else if (e.key === "Escape") { setKbActive(false); kbBusy = false; return; }
+  else { kbBusy = false; return; }
+  kbBusy = false;
+});
+
+/* ================= 关卡 2：编程迷宫 ================= */
+var t2 = makeTurtle("c2-bg", "c2-cur");
+var CELL = 80;
+function cellXY(gx, gy) { return [-160 + gx * CELL, 160 - gy * CELL]; }
+var MAZES = [
+  { open: [[0,2],[1,2],[2,2],[3,2],[4,2]], start: [0,2], flag: [4,2], head: 0 },
+  { open: [[1,4],[1,3],[1,2],[2,2],[3,2],[4,2]], start: [1,4], flag: [4,2], head: 90 },
+  { open: [[0,4],[0,3],[1,3],[2,3],[2,2],[2,1],[3,1],[4,1]], start: [0,4], flag: [4,1], head: 90 }
+];
+var mazeLv = 0, program = [], mzBusy = false;
+
+function drawMaze() {
+  var ctx = $("c2-bg").getContext("2d");
+  ctx.clearRect(0, 0, 520, 520);
+  var m = MAZES[mazeLv];
+  var openSet = {};
+  m.open.forEach(function (c) { openSet[c[0] + "," + c[1]] = true; });
+  for (var gy = 0; gy < 5; gy++) {
+    for (var gx = 0; gx < 5; gx++) {
+      var x = 60 + gx * CELL, y = 60 + gy * CELL;
+      if (openSet[gx + "," + gy]) {
+        ctx.fillStyle = "#eaf7ff";
+        ctx.fillRect(x, y, CELL, CELL);
+        ctx.strokeStyle = "#bfe3f0";
+        ctx.strokeRect(x + .5, y + .5, CELL - 1, CELL - 1);
+      } else {
+        ctx.fillStyle = "#dfe6e9";
+        ctx.beginPath();
+        ctx.roundRect(x + 3, y + 3, CELL - 6, CELL - 6, 10);
+        ctx.fill();
+      }
+    }
+  }
+  ctx.font = "34px sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  var f = cellXY(m.flag[0], m.flag[1]);
+  ctx.fillText("🏁", 260 + f[0], 260 - f[1] + 2);
+  ctx.font = "13px sans-serif";
+  ctx.fillStyle = "#00b894";
+  var s = cellXY(m.start[0], m.start[1]);
+  ctx.fillText("起点", 260 + s[0], 260 - s[1] + 26);
+}
+function resetMazeTurtle() {
+  var m = MAZES[mazeLv];
+  var s = cellXY(m.start[0], m.start[1]);
+  t2.state.x = s[0]; t2.state.y = s[1];
+  t2.setheading(m.head);
+}
+function gotoLevel(i) {
+  mazeLv = i;
+  program = [];
+  renderProgram();
+  $("mz-msg").textContent = "";
+  $("maze-lv").textContent = "当前：第 " + (i + 1) + " 关";
+  drawMaze();
+  resetMazeTurtle();
+}
+document.querySelectorAll("[data-maze]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    if (!mzBusy) gotoLevel(parseInt(btn.getAttribute("data-maze")));
+  });
+});
+function renderProgram() {
+  var box = $("mz-code");
+  box.innerHTML = "";
+  if (!program.length) {
+    box.innerHTML = '<div class="line"><span class="cm"># 还是空的，先点左边的按钮加命令吧！</span></div>';
+    return;
+  }
+  program.forEach(function (cmd, i) {
+    var d = document.createElement("div");
+    d.className = "line";
+    d.innerHTML = '<span class="cm">' + (i + 1) + '</span>  ' + cmd.html;
+    box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+$("mz-add-f").addEventListener("click", function () {
+  if (mzBusy) return;
+  program.push({ cmd: "F", html: 'turtle.forward(<span class="num">80</span>)' });
+  renderProgram();
+});
+$("mz-add-l").addEventListener("click", function () {
+  if (mzBusy) return;
+  program.push({ cmd: "L", html: 'turtle.left(<span class="num">90</span>)' });
+  renderProgram();
+});
+$("mz-add-r").addEventListener("click", function () {
+  if (mzBusy) return;
+  program.push({ cmd: "R", html: 'turtle.right(<span class="num">90</span>)' });
+  renderProgram();
+});
+$("mz-undo").addEventListener("click", function () {
+  if (mzBusy) return;
+  program.pop();
+  renderProgram();
+});
+$("mz-clear").addEventListener("click", function () {
+  if (mzBusy) return;
+  program = [];
+  renderProgram();
+});
+$("mz-run").addEventListener("click", async function () {
+  if (mzBusy || !program.length) return;
+  mzBusy = true;
+  $("mz-msg").textContent = "";
+  var m = MAZES[mazeLv];
+  var openSet = {};
+  m.open.forEach(function (c) { openSet[c[0] + "," + c[1]] = true; });
+  var gx = m.start[0], gy = m.start[1];
+  var head = m.head; // 0 东 90 北 180 西 270 南
+  drawMaze();
+  resetMazeTurtle();
+  await sleep(300);
+  var crashed = false;
+  for (var i = 0; i < program.length; i++) {
+    var cmd = program[i].cmd;
+    if (cmd === "L") { head = (head + 90) % 360; await t2.left(90); }
+    else if (cmd === "R") { head = (head + 270) % 360; await t2.right(90); }
+    else {
+      var dx = head === 0 ? 1 : head === 180 ? -1 : 0;
+      var dy = head === 90 ? -1 : head === 270 ? 1 : 0;
+      var nx = gx + dx, ny = gy + dy;
+      if (!openSet[nx + "," + ny]) {
+        // 撞墙动画：走一半、抖一抖
+        var p0 = cellXY(gx, gy), p1 = cellXY(nx, ny);
+        await t2.goto(p0[0] + (p1[0] - p0[0]) * 0.4, p0[1] + (p1[1] - p0[1]) * 0.4, 6);
+        for (var k = 0; k < 2; k++) {
+          await t2.goto(p0[0] + (p1[0] - p0[0]) * 0.3, p0[1] + (p1[1] - p0[1]) * 0.3, 20);
+          await t2.goto(p0[0] + (p1[0] - p0[0]) * 0.45, p0[1] + (p1[1] - p0[1]) * 0.45, 20);
+        }
+        beep(220, .25);
+        $("mz-msg").innerHTML = "💥 哎哟，撞墙啦！第 " + (i + 1) + " 步不对，改改程序再试～";
+        crashed = true;
+        await sleep(600);
+        drawMaze();
+        resetMazeTurtle();
+        break;
+      }
+      var p = cellXY(nx, ny);
+      await t2.goto(p[0], p[1], 5);
+      gx = nx; gy = ny;
+      beep(500 + i * 40, .05);
+    }
+  }
+  if (!crashed) {
+    if (gx === m.flag[0] && gy === m.flag[1]) {
+      $("mz-msg").innerHTML = "🎉 到达终点！你的程序完美无缺！";
+      beep(660, .1); setTimeout(function(){ beep(880, .1); }, 120); setTimeout(function(){ beep(1100, .25); }, 240);
+    } else {
+      $("mz-msg").innerHTML = "🤔 程序跑完了，但还没到 🏁——还差一点，继续调整！";
+      beep(330, .15);
+      await sleep(600);
+      drawMaze();
+      resetMazeTurtle();
+    }
+  }
+  mzBusy = false;
+});
+gotoLevel(0);
+
+/* ================= 关卡 3：RGB 调色盘 ================= */
+var t3 = makeTurtle("c3-bg", "c3-cur");
+t3.penup();
+var rgbLog = makeLogger("rgb-log");
+var rgbLogStarted = false;
+function curRGB() {
+  return [parseInt($("rgb-r").value), parseInt($("rgb-g").value), parseInt($("rgb-b").value)];
+}
+function renderRGB() {
+  var c = curRGB();
+  $("rgb-rv").textContent = c[0];
+  $("rgb-gv").textContent = c[1];
+  $("rgb-bv").textContent = c[2];
+  $("rgb-cr").textContent = c[0];
+  $("rgb-cg").textContent = c[1];
+  $("rgb-cb").textContent = c[2];
+  $("swatch").style.background = "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+}
+["rgb-r", "rgb-g", "rgb-b"].forEach(function (id) {
+  $(id).addEventListener("input", renderRGB);
+});
+$("rgb-random").addEventListener("click", function () {
+  $("rgb-r").value = Math.floor(Math.random() * 256);
+  $("rgb-g").value = Math.floor(Math.random() * 256);
+  $("rgb-b").value = Math.floor(Math.random() * 256);
+  renderRGB();
+  beep(700, .07);
+});
+$("rgb-clear").addEventListener("click", function () { t3.clear(); });
+$("rgb-stage").addEventListener("click", async function (e) {
+  var r = $("rgb-stage").getBoundingClientRect();
+  var x = Math.round((e.clientX - r.left) * (520 / r.width) - 260);
+  var y = Math.round(260 - (e.clientY - r.top) * (520 / r.height));
+  var c = curRGB();
+  var css = "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+  await t3.goto(x, y, 2);
+  t3.dot(36, css);
+  if (!rgbLogStarted) { $("rgb-log").innerHTML = ""; rgbLogStarted = true; }
+  rgbLog("stamp", 'turtle.dot(<span class="num">36</span>, (<span class="num">' + c[0] + ", " + c[1] + ", " + c[2] + '</span>))');
+  beep(600, .06);
+});
+renderRGB();
+
+/* ================= 关卡 4：北斗七星 ================= */
+var t4 = makeTurtle("c4-bg", "c4-cur");
+var STARS = [
+  [-200, 60], [-150, 105], [-100, 115], [-40, 105], [20, 155], [95, 165], [160, 130]
+];
+var starCount = 0;
+var starLog = makeLogger("star-code");
+var starLogStarted = false;
+
+function drawSky() {
+  var ctx = $("c4-bg").getContext("2d");
+  ctx.fillStyle = "#191936";
+  ctx.fillRect(0, 0, 520, 520);
+  for (var i = 0; i < 60; i++) {
+    ctx.fillStyle = "rgba(255,255,255," + (0.3 + Math.random() * 0.5) + ")";
+    ctx.beginPath();
+    ctx.arc(Math.random() * 520, Math.random() * 520, Math.random() * 1.6 + 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+function placeStars() {
+  document.querySelectorAll("#st-stage2 .star").forEach(function (s) { s.remove(); });
+  STARS.forEach(function (p, i) {
+    var el = document.createElement("span");
+    el.className = "star";
+    el.style.left = (260 + p[0]) + "px";
+    el.style.top = (260 - p[1]) + "px";
+    el.innerHTML = "✨<span class='ord'>" + (i + 1) + "</span><span class='lb'>(" + p[0] + ", " + p[1] + ")</span>";
+    el.setAttribute("data-i", i);
+    $("st-stage2").appendChild(el);
+  });
+}
+function resetStars() {
+  starCount = 0;
+  drawSky();
+  t4.state.x = 0; t4.state.y = 0; t4.setheading(0);
+  t4.penup();
+  placeStars();
+  starLogStarted = false;
+  $("star-code").innerHTML = '<div class="line"><span class="kw">import</span> turtle</div>';
+  $("star-msg").textContent = "按 1→7 的顺序点星星";
+}
+$("st-stage2").addEventListener("click", async function (e) {
+  var starEl = e.target.closest ? e.target.closest(".star") : null;
+  if (!starEl) return;
+  var i = parseInt(starEl.getAttribute("data-i"));
+  if (starEl.classList.contains("done")) return;
+  starEl.classList.add("done");
+  var p = STARS[i];
+  if (starCount === 0) t4.penup(); else t4.pendown();
+  t4.pencolor("#ffeaa7");
+  if (!starLogStarted) { starLogStarted = true; }
+  await t4.goto(p[0], p[1], 3);
+  starLog("g" + i, 'turtle.goto(<span class="num">' + p[0] + '</span>, <span class="num">' + p[1] + "</span>)");
+  starCount += 1;
+  beep(520 + starCount * 60, .08);
+  if (starCount === 7) {
+    $("star-msg").innerHTML = "🎉 北斗七星连线完成！你画出了大勺子！";
+    beep(880, .15); setTimeout(function(){ beep(1100, .25); }, 180);
+  } else {
+    $("star-msg").textContent = "已连 " + starCount + " / 7 颗";
+  }
+});
+$("star-reset").addEventListener("click", resetStars);
+resetStars();
+</script>
+</body>
+</html>

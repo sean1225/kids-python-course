@@ -69,6 +69,15 @@ COURSEWARE = {
                       "函数印章 + 随机烟花"],
             "btn": "开始上课 →", "btncls": "turtle",
         },
+        {
+            "href": "lesson/turtle_adventure.html", "badge": "第二弹 · 4 个关卡", "cls": "b3",
+            "title": "🧭 海龟大冒险",
+            "feats": ["⌨️ 键盘画板：方向键实时驾驶海龟作画",
+                      "🏁 编程迷宫：先排好程序再一次运行",
+                      "🎨 调色盘：RGB 三原色调出任意颜色",
+                      "⭐ 北斗七星：按坐标给星星连线"],
+            "btn": "开始冒险 →", "btncls": "turtle",
+        },
     ],
 }
 
