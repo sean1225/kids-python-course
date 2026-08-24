@@ -26,7 +26,83 @@ CFG = {
     "03_spirograph": {"every": 1, "dur": 60},
     "04_my_house": {"every": 1, "dur": 60},
     "05_koch_snowflake": {"every": 4, "dur": 50},
-    "06_catch_ball": {"game": True, "dur": 60},
+    "06_catch_ball": {"driver": True, "dur": 60},
+    "07_breakout": {"driver": True, "dur": 50},
+    "08_snake": {"driver": True, "dur": 90},
+    "09_whack_a_mole": {"driver": True, "dur": 130},
+}
+
+
+def drive_catch_ball(ns, T):
+    """接球大作战：挡板自动追球，接 3 个球"""
+    ball, paddle = ns["ball"], ns["paddle"]
+    T._save_frame()
+    for step in range(600):
+        dx = ball.xcor() - paddle.xcor()
+        paddle.setx(max(-270, min(270, paddle.xcor() + max(-7, min(7, dx)))))
+        T._tick(1)
+        if step % 2 == 0:
+            T._save_frame()
+        if ns.get("score", 0) >= 3:
+            break
+
+
+def drive_breakout(ns, T):
+    """打砖块：挡板追球，打到 60 分"""
+    ball, paddle = ns["ball"], ns["paddle"]
+    T._save_frame()
+    for step in range(400):
+        dx = ball.xcor() - paddle.xcor()
+        paddle.setx(max(-270, min(270, paddle.xcor() + max(-8, min(8, dx)))))
+        T._tick(1)
+        if step % 2 == 0:
+            T._save_frame()
+        if ns.get("score", 0) >= 60:
+            break
+
+
+def drive_snake(ns, T):
+    """贪吃蛇：贪心追果子（避免掉头自杀）"""
+    head, food = ns["head"], ns["food"]
+    for step in range(150):
+        d = ns["direction"]
+        hx, hy, fx, fy = head.xcor(), head.ycor(), food.xcor(), food.ycor()
+        # 先走差距大的轴，走不了就走另一个轴
+        if abs(fx - hx) > abs(fy - hy):
+            prefs = [("go_right", fx > hx and d != "left"), ("go_left", fx < hx and d != "right"),
+                     ("go_up", fy > hy and d != "down"), ("go_down", fy < hy and d != "up")]
+        else:
+            prefs = [("go_up", fy > hy and d != "down"), ("go_down", fy < hy and d != "up"),
+                     ("go_right", fx > hx and d != "left"), ("go_left", fx < hx and d != "right")]
+        for fn_name, ok in prefs:
+            if ok:
+                ns[fn_name]()
+                break
+        else:
+            # 卡住时（目标就在身后）：挑一个不掉头的方向先拐出去
+            for fn_name, bad in [("go_up", d == "down"), ("go_down", d == "up"),
+                                 ("go_right", d == "left"), ("go_left", d == "right")]:
+                if not bad:
+                    ns[fn_name]()
+                    break
+        T._tick(1)
+        T._save_frame()
+
+
+def drive_whack(ns, T):
+    """打地鼠：地鼠每跳一次就"点中"它，直到倒计时结束"""
+    for step in range(34):
+        T._tick(1)
+        if ns.get("left_time", 0) > 0:
+            ns["hit"](0, 0)  # 模拟鼠标点中地鼠
+        T._save_frame()
+
+
+DRIVERS = {
+    "06_catch_ball": drive_catch_ball,
+    "07_breakout": drive_breakout,
+    "08_snake": drive_snake,
+    "09_whack_a_mole": drive_whack,
 }
 
 
@@ -45,7 +121,8 @@ def render_mode(name, frames_dir):
     sys.modules["turtle"] = turtlish
 
     cfg = CFG[name]
-    turtlish._frames_start(frames_dir, every=cfg.get("every", 1))
+    # 游戏案例由"AI 代打"手动控制帧节奏，关掉按元素自动捕获
+    turtlish._frames_start(frames_dir, every=10**9 if cfg.get("driver") else cfg.get("every", 1))
 
     random.seed(20260810)  # 固定随机种子，动图效果可复现
     case_path = os.path.join(CASES_DIR, name + ".py")
@@ -53,19 +130,9 @@ def render_mode(name, frames_dir):
     ns = {"__name__": "__main__", "__file__": case_path}
     exec(compile(src, case_path, "exec"), ns)
 
-    if cfg.get("game"):
-        # AI 代打：挡板自动追球，录制 3 次接球
-        ball, paddle = ns["ball"], ns["paddle"]
-        turtlish._save_frame()
-        for step in range(600):
-            dx = ball.xcor() - paddle.xcor()
-            move = max(-7, min(7, dx))
-            paddle.setx(max(-270, min(270, paddle.xcor() + move)))
-            turtlish._tick(1)
-            if step % 2 == 0:
-                turtlish._save_frame()
-            if ns.get("score", 0) >= 3:
-                break
+    if cfg.get("driver"):
+        # 游戏案例：调用专属"AI 代打"录制游戏画面
+        DRIVERS[name](ns, turtlish)
     turtlish._save_frame()  # 最终画面
     print(f"  frames: {turtlish._frames['idx']}")
 

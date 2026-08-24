@@ -547,6 +547,387 @@ screen.mainloop()                    # 让窗口保持打开，等待你的操�
         <a class="dl" href="lesson/06_catch_ball.py" download>⬇️ 下载 06_catch_ball.py</a>
       </div>
     </div>
+    <div class="card">
+      <img src="lesson/previews/07_breakout.gif" alt="07 打砖块">
+      <div class="body">
+        <span class="badge b3">⭐⭐⭐ 提高</span>
+        <h3>07 打砖块</h3>
+        <div class="tags"><span class="tag">速度变量</span><span class="tag">碰撞反弹</span><span class="tag">列表管理砖块</span><span class="tag">边界判断</span></div>
+        <p>经典街机游戏：小球飞来飞去，5 行彩色砖块一排排消失，全部打完就通关！</p>
+        <div class="challenge">课堂挑战：小球每打 5 块砖就加速一点；或把砖块排成新图案。</div>
+        <details>
+          <summary>👀 查看完整代码（逐行注释）</summary>
+          <pre># ============================================================
+# 第 7 课：打砖块
+# 知识点：速度变量（dx/dy）、碰撞反弹、列表管理砖块、边界判断
+# 玩法：按 ← → 移动挡板，让小球把所有砖块都打下来！
+# 课堂挑战：小球每打 5 块砖就加速一点；或把砖块排成新图案
+# ============================================================
+
+import turtle                      # 导入海龟画图库
+
+# ---------- 搭建舞台 ----------
+win = turtle.Screen()              # 创建游戏窗口
+win.setup(640, 640)                # 窗口大小 640×640
+win.bgcolor(&quot;#1b1b3a&quot;)             # 深夜蓝背景
+win.title(&quot;打砖块&quot;)                 # 窗口标题
+win.tracer(0)                      # 关闭自动刷新，改由手动控制（动画更流畅）
+
+# ---------- 挡板 ----------
+paddle = turtle.Turtle()           # 新角色：挡板
+paddle.shape(&quot;square&quot;)             # 外形是小方块
+paddle.shapesize(1, 5)             # 横向拉长 5 倍，变成挡板
+paddle.color(&quot;white&quot;)              # 白色挡板
+paddle.penup()                     # 游戏角色不画线，抬笔
+paddle.goto(0, -270)               # 站在屏幕底部
+
+# ---------- 小球 ----------
+ball = turtle.Turtle()             # 新角色：小球
+ball.shape(&quot;circle&quot;)               # 圆形
+ball.color(&quot;orange&quot;)               # 橙色
+ball.penup()                       # 抬笔
+ball.goto(0, -200)                 # 出生位置
+ball.dx = 3                        # 小球每帧水平移动 3 像素（速度变量）
+ball.dy = 3                        # 小球每帧垂直移动 3 像素
+
+# ---------- 砖块：5 行 8 列 ----------
+colors = [&quot;red&quot;, &quot;orange&quot;, &quot;gold&quot;, &quot;green&quot;, &quot;deepskyblue&quot;]  # 每行砖块的颜色
+bricks = []                        # 列表：装着所有砖块
+for row in range(5):               # 外循环：5 行
+    for col in range(8):           # 内循环：8 列
+        b = turtle.Turtle()        # 一块砖就是一个小海龟角色
+        b.shape(&quot;square&quot;)
+        b.shapesize(1, 3.5)        # 拉成长方块
+        b.color(colors[row])       # 每行一种颜色
+        b.penup()
+        b.goto(-245 + col * 70, 120 + row * 40)  # 算好每块砖的位置
+        bricks.append(b)           # 装进列表
+
+# ---------- 分数 ----------
+score = 0                          # 分数从 0 开始
+pen = turtle.Turtle()              # 专门写分数的笔
+pen.hideturtle()                   # 只写字不露面
+pen.penup()
+pen.color(&quot;white&quot;)
+pen.goto(-300, 290)
+
+def show_score():                  # 刷新分数显示
+    pen.clear()                    # 擦掉旧分数
+    pen.write(f&quot;得分：{score}&quot;, font=(&quot;Arial&quot;, 18, &quot;bold&quot;))
+
+# ---------- 挡板移动 ----------
+def move_left():                   # 按 ← 调用
+    paddle.setx(max(paddle.xcor() - 40, -270))  # 左移，不出左边界
+
+def move_right():                  # 按 → 调用
+    paddle.setx(min(paddle.xcor() + 40, 270))   # 右移，不出右边界
+
+# ---------- 游戏循环 ----------
+def game_loop():
+    global score
+    ball.setx(ball.xcor() + ball.dx)   # 小球按速度移动
+    ball.sety(ball.ycor() + ball.dy)
+
+    if ball.xcor() &gt; 300 or ball.xcor() &lt; -300:  # 撞到左右墙
+        ball.dx = -ball.dx                     # 水平方向反弹
+    if ball.ycor() &gt; 300:                        # 撞到天花板
+        ball.dy = -ball.dy                     # 垂直方向反弹
+
+    # 撞到挡板：小球正在下落 + 到达挡板高度 + 左右对齐
+    if ball.dy &lt; 0 and -262 &lt; ball.ycor() &lt; -250 and abs(ball.xcor() - paddle.xcor()) &lt; 55:
+        ball.dy = abs(ball.dy)                 # 向上弹起
+
+    for b in bricks[:]:            # 遍历列表的副本（因为循环中要删元素）
+        if abs(ball.xcor() - b.xcor()) &lt; 45 and abs(ball.ycor() - b.ycor()) &lt; 15:
+            b.hideturtle()         # 砖块消失
+            bricks.remove(b)       # 从列表里移除
+            ball.dy = -ball.dy     # 小球反弹
+            score += 10            # 得 10 分
+            show_score()           # 更新分数
+            break                  # 一帧最多打一块砖
+
+    if not bricks:                 # 砖块全打光了！
+        pen.goto(0, 0)
+        pen.write(&quot;🎉 全部打完，通关！&quot;, align=&quot;center&quot;, font=(&quot;Arial&quot;, 26, &quot;bold&quot;))
+        win.update()
+        return                     # 游戏结束，不再循环
+
+    if ball.ycor() &lt; -310:         # 小球掉出底部
+        ball.goto(0, -200)         # 重新发球
+        ball.dy = abs(ball.dy)
+
+    win.update()                   # 手动刷新画面
+    win.ontimer(game_loop, 16)     # 16 毫秒后再跑一次
+
+# ---------- 绑定键盘，开始游戏 ----------
+win.listen()                       # 竖起耳朵听键盘
+win.onkeypress(move_left, &quot;Left&quot;)
+win.onkeypress(move_right, &quot;Right&quot;)
+
+show_score()                       # 开局显示分数
+game_loop()                        # 启动游戏循环！
+win.mainloop()                     # 窗口保持打开</pre>
+        </details>
+        <a class="dl" href="lesson/07_breakout.py" download>⬇️ 下载 07_breakout.py</a>
+      </div>
+    </div>
+    <div class="card">
+      <img src="lesson/previews/08_snake.gif" alt="08 贪吃蛇">
+      <div class="body">
+        <span class="badge b3">⭐⭐⭐ 提高</span>
+        <h3>08 贪吃蛇</h3>
+        <div class="tags"><span class="tag">列表当身体</span><span class="tag">方向状态</span><span class="tag">撞墙/撞自己</span><span class="tag">随机食物</span></div>
+        <p>用列表装下整条蛇的身体！吃果子变长，撞墙或咬到自己就重来。</p>
+        <div class="challenge">课堂挑战：把 120 改小让蛇越来越快；或给四周画上围墙。</div>
+        <details>
+          <summary>👀 查看完整代码（逐行注释）</summary>
+          <pre># ============================================================
+# 第 8 课：贪吃蛇
+# 知识点：列表当&quot;身体&quot;、方向状态、撞墙/撞自己判断、食物随机刷新
+# 玩法：方向键控制小蛇，吃到红果子身体变长，撞墙或咬到自己就重来！
+# 课堂挑战：把 120 改小让蛇越来越快；或在四周边框画一圈围墙
+# ============================================================
+
+import turtle                      # 海龟画图库
+import random                      # 随机数库，用来刷新果子
+
+# ---------- 搭建舞台 ----------
+win = turtle.Screen()              # 游戏窗口
+win.setup(640, 640)                # 640×640
+win.bgcolor(&quot;#1e272e&quot;)             # 深夜色背景
+win.title(&quot;贪吃蛇&quot;)
+win.tracer(0)                      # 手动刷新
+
+# ---------- 小蛇 ----------
+snake = []                         # 列表：装着身体的每一节
+head = turtle.Turtle()             # 蛇头
+head.shape(&quot;square&quot;)               # 方块
+head.color(&quot;lime&quot;)                 # 荧光绿的蛇头
+head.penup()
+head.speed(0)
+snake.append(head)                 # 开局只有一颗头
+
+# ---------- 果子 ----------
+food = turtle.Turtle()
+food.shape(&quot;circle&quot;)
+food.color(&quot;red&quot;)
+food.penup()
+
+def drop_food():                   # 在随机位置放一颗果子
+    x = random.randrange(-260, 261, 20)  # 对齐 20 像素格子，蛇才吃得准
+    y = random.randrange(-260, 261, 20)
+    food.goto(x, y)
+
+drop_food()                        # 开局先放一颗
+
+# ---------- 方向控制 ----------
+direction = &quot;right&quot;                # 当前前进方向（一个状态变量）
+
+def go_up():
+    global direction
+    if direction != &quot;down&quot;:        # 不许 180° 急转弯，否则会直接咬到自己
+        direction = &quot;up&quot;
+
+def go_down():
+    global direction
+    if direction != &quot;up&quot;:
+        direction = &quot;down&quot;
+
+def go_left():
+    global direction
+    if direction != &quot;right&quot;:
+        direction = &quot;left&quot;
+
+def go_right():
+    global direction
+    if direction != &quot;left&quot;:
+        direction = &quot;right&quot;
+
+# ---------- 分数与提示 ----------
+score = 0
+pen = turtle.Turtle()              # 记分笔
+pen.hideturtle()
+pen.penup()
+pen.color(&quot;white&quot;)
+pen.goto(-300, 290)
+
+def show_score():
+    pen.clear()
+    pen.write(f&quot;得分：{score}&quot;, font=(&quot;Arial&quot;, 18, &quot;bold&quot;))
+
+notice = turtle.Turtle()           # 屏幕中央的提示笔
+notice.hideturtle()
+notice.penup()
+notice.color(&quot;gold&quot;)
+notice.goto(0, 0)
+
+def game_over():                   # 撞车处理
+    global score, direction
+    for s in snake[1:]:            # 把身体各节藏起来
+        s.hideturtle()
+    snake[:] = snake[:1]           # 列表只保留蛇头
+    head.goto(0, 0)                # 蛇头回中央
+    direction = &quot;right&quot;
+    score = 0
+    show_score()
+    notice.write(&quot;💥 撞车啦！重新开始&quot;, align=&quot;center&quot;, font=(&quot;Arial&quot;, 24, &quot;bold&quot;))
+    win.ontimer(notice.clear, 1500)  # 1.5 秒后擦掉提示
+
+# ---------- 游戏循环 ----------
+def move():
+    global score
+    tail_pos = snake[-1].pos()     # 先记住尾巴的位置（待会儿长身体要用）
+
+    # 身体跟随：从尾巴开始，每节走到前一节的位置上
+    for i in range(len(snake) - 1, 0, -1):
+        snake[i].goto(snake[i - 1].pos())
+
+    # 蛇头按当前方向前进一格
+    if direction == &quot;up&quot;:
+        head.sety(head.ycor() + 20)
+    elif direction == &quot;down&quot;:
+        head.sety(head.ycor() - 20)
+    elif direction == &quot;left&quot;:
+        head.setx(head.xcor() - 20)
+    else:
+        head.setx(head.xcor() + 20)
+
+    # 吃到果子：蛇头和果子距离小于 20
+    if head.distance(food) &lt; 20:
+        drop_food()                # 换一颗新果子
+        seg = turtle.Turtle()      # 长出一节新身体
+        seg.shape(&quot;square&quot;)
+        seg.color(&quot;green&quot;)
+        seg.penup()
+        seg.speed(0)
+        seg.goto(tail_pos)         # 新身体长在尾巴原来的位置
+        snake.append(seg)          # 装进身体列表
+        score += 1
+        show_score()
+
+    if abs(head.xcor()) &gt; 280 or abs(head.ycor()) &gt; 280:
+        game_over()                # 撞墙啦
+    elif any(head.distance(s) &lt; 18 for s in snake[1:]):
+        game_over()                # 咬到自己啦（any：只要有一节碰到就成立）
+
+    win.update()                   # 刷新画面
+    win.ontimer(move, 120)         # 每 120 毫秒走一步
+
+# ---------- 绑定键盘，开始游戏 ----------
+win.listen()
+win.onkeypress(go_up, &quot;Up&quot;)
+win.onkeypress(go_down, &quot;Down&quot;)
+win.onkeypress(go_left, &quot;Left&quot;)
+win.onkeypress(go_right, &quot;Right&quot;)
+
+show_score()
+move()                             # 启动！
+win.mainloop()</pre>
+        </details>
+        <a class="dl" href="lesson/08_snake.py" download>⬇️ 下载 08_snake.py</a>
+      </div>
+    </div>
+    <div class="card">
+      <img src="lesson/previews/09_whack_a_mole.gif" alt="09 打地鼠">
+      <div class="body">
+        <span class="badge b3">⭐⭐⭐ 提高</span>
+        <h3>09 打地鼠</h3>
+        <div class="tags"><span class="tag">鼠标点击事件</span><span class="tag">倒计时</span><span class="tag">随机跳位置</span></div>
+        <p>换个交互方式：这次用鼠标！地鼠随机钻出洞口，30 秒看你能点中几只。</p>
+        <div class="challenge">课堂挑战：让地鼠越跳越快；或加一只得 3 分的金地鼠。</div>
+        <details>
+          <summary>👀 查看完整代码（逐行注释）</summary>
+          <pre># ============================================================
+# 第 9 课：打地鼠
+# 知识点：鼠标点击事件 onclick、倒计时、随机跳位置
+# 玩法：地鼠从洞里钻出来，用鼠标点它！30 秒看你能打中几只！
+# 课堂挑战：让地鼠越跳越快（700 毫秒慢慢变小）；或加一只得 3 分的&quot;金地鼠&quot;
+# ============================================================
+
+import turtle                      # 海龟画图库
+import random                      # 随机数库
+
+# ---------- 搭建舞台 ----------
+win = turtle.Screen()              # 游戏窗口
+win.setup(640, 640)                # 640×640
+win.bgcolor(&quot;#8fd16a&quot;)             # 草地绿
+win.title(&quot;打地鼠&quot;)
+win.tracer(0)                      # 手动刷新
+
+# ---------- 9 个洞 ----------
+holes = []                         # 列表：9 个洞口的坐标
+for y in [140, -20, -180]:         # 3 行
+    for x in [-160, 0, 160]:       # 3 列
+        holes.append((x, y))       # 把坐标装进列表
+
+digger = turtle.Turtle()           # 专门画洞的笔
+digger.hideturtle()
+digger.penup()
+for x, y in holes:                 # 挨个洞口画圆
+    digger.goto(x, y - 15)
+    digger.dot(90, &quot;#5d4037&quot;)      # 棕色的洞
+
+# ---------- 地鼠 ----------
+mole = turtle.Turtle()
+mole.shape(&quot;circle&quot;)               # 圆圆的地鼠
+mole.color(&quot;#a1887f&quot;)              # 地鼠棕
+mole.shapesize(3, 3)               # 放大 3 倍（宽和高都要给）
+mole.penup()
+
+# ---------- 计分和倒计时 ----------
+score = 0                          # 打中的只数
+left_time = 30                     # 剩余 30 秒
+
+pen = turtle.Turtle()              # 写字的笔
+pen.hideturtle()
+pen.penup()
+pen.color(&quot;white&quot;)
+pen.goto(-300, 285)
+
+def show():                        # 刷新顶部的分数和时间
+    pen.clear()
+    pen.write(f&quot;得分：{score}    ⏰ 剩余：{left_time} 秒&quot;, font=(&quot;Arial&quot;, 18, &quot;bold&quot;))
+
+# ---------- 地鼠跳动 ----------
+def move_mole():
+    mole.goto(random.choice(holes))    # 随机跳到一个洞口
+    if left_time &gt; 0:
+        win.ontimer(move_mole, 700)    # 每 0.7 秒跳一次
+
+# ---------- 鼠标点击 ----------
+def hit(x, y):                     # 点中地鼠时调用（x, y 是鼠标位置，这里用不上）
+    global score
+    if left_time &lt;= 0:             # 时间到了就不算了
+        return
+    score += 1                     # 得 1 分
+    show()                         # 更新分数
+    mole.goto(random.choice(holes))  # 被点中，地鼠立刻跳走
+
+mole.onclick(hit)                  # 鼠标点击地鼠 → 自动调用 hit
+
+# ---------- 倒计时 ----------
+def countdown():
+    global left_time
+    left_time -= 1                 # 时间减 1 秒
+    show()                         # 更新显示
+    if left_time &gt; 0:
+        win.ontimer(countdown, 1000)   # 1 秒后再减
+    else:
+        mole.hideturtle()          # 时间到，地鼠回家
+        pen.clear()
+        pen.goto(0, 0)
+        pen.write(f&quot;时间到！你打到 {score} 只地鼠！&quot;,
+                  align=&quot;center&quot;, font=(&quot;Arial&quot;, 24, &quot;bold&quot;))
+
+# ---------- 开始游戏 ----------
+show()
+move_mole()                        # 地鼠开始跳
+countdown()                        # 倒计时开始
+win.mainloop()                     # 窗口保持打开</pre>
+        </details>
+        <a class="dl" href="lesson/09_whack_a_mole.py" download>⬇️ 下载 09_whack_a_mole.py</a>
+      </div>
+    </div>
   </div>
 </div>
 

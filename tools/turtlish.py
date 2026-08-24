@@ -484,7 +484,8 @@ def _marker(p):
     fill = _rgb(p._fc)
     sx, sy = _xy(p._x, p._y)
     if p._shape == "circle":
-        return f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="{10 * p._sl:.1f}" fill="{fill}" stroke="gray"/>'
+        return (f'<ellipse cx="{sx:.1f}" cy="{sy:.1f}" rx="{10 * p._sl:.1f}" ry="{10 * p._sw:.1f}" '
+                f'fill="{fill}" stroke="gray"/>')
     if p._shape == "square":
         w, h = 20 * p._sl, 20 * p._sw
         return (f'<rect x="{sx - w / 2:.1f}" y="{sy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" '
